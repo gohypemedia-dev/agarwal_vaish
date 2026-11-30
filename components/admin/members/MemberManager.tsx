@@ -497,33 +497,33 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
         </button>
       </div>
 
-      {/* Tier Summary Stat Cards (Exact 3 categories matching Pic 1) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-        <div className="bg-[#FFF9F2] p-4 rounded-xl border border-[#E8DFD3] shadow-xs">
+      {/* Tier Summary Stat Cards */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="bg-[#FFF9F2] p-2.5 sm:p-4 rounded-xl border border-[#E8DFD3] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#7F160C] uppercase tracking-wider">Patron (₹1L)</span>
-            <Crown className="w-4 h-4 text-[#7F160C]" />
+            <span className="text-[10px] sm:text-xs font-bold text-[#7F160C] uppercase tracking-wider truncate">Patron (₹1L)</span>
+            <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7F160C] shrink-0" />
           </div>
-          <p className="text-2xl font-black text-[#7F160C] mt-2">{countByTier.PATRON}</p>
-          <p className="text-[11px] text-[#7F160C]/70 mt-0.5">Lifetime Patron (₹1,00,000)</p>
+          <p className="text-lg sm:text-2xl font-black text-[#7F160C] mt-1 sm:mt-2">{countByTier.PATRON}</p>
+          <p className="text-[10px] sm:text-[11px] text-[#7F160C]/70 mt-0.5 truncate hidden sm:block">Lifetime Patron (₹1,00,000)</p>
         </div>
 
-        <div className="bg-[#FFF9F2] p-4 rounded-xl border border-[#E8DFD3] shadow-xs">
+        <div className="bg-[#FFF9F2] p-2.5 sm:p-4 rounded-xl border border-[#E8DFD3] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#7F160C] uppercase tracking-wider">Co-Patron (₹21k)</span>
-            <Award className="w-4 h-4 text-[#7F160C]" />
+            <span className="text-[10px] sm:text-xs font-bold text-[#7F160C] uppercase tracking-wider truncate">Co-Patron (₹21k)</span>
+            <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7F160C] shrink-0" />
           </div>
-          <p className="text-2xl font-black text-[#7F160C] mt-2">{countByTier.CO_PATRON}</p>
-          <p className="text-[11px] text-[#7F160C]/70 mt-0.5">Executive Co-Patron (₹21,000)</p>
+          <p className="text-lg sm:text-2xl font-black text-[#7F160C] mt-1 sm:mt-2">{countByTier.CO_PATRON}</p>
+          <p className="text-[10px] sm:text-[11px] text-[#7F160C]/70 mt-0.5 truncate hidden sm:block">Executive Co-Patron (₹21,000)</p>
         </div>
 
-        <div className="bg-[#FFF9F2] p-4 rounded-xl border border-[#E8DFD3] shadow-xs">
+        <div className="bg-[#FFF9F2] p-2.5 sm:p-4 rounded-xl border border-[#E8DFD3] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#7F160C] uppercase tracking-wider">Active (₹100)</span>
-            <Shield className="w-4 h-4 text-[#7F160C]" />
+            <span className="text-[10px] sm:text-xs font-bold text-[#7F160C] uppercase tracking-wider truncate">Active (₹100)</span>
+            <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7F160C] shrink-0" />
           </div>
-          <p className="text-2xl font-black text-[#7F160C] mt-2">{countByTier.ACTIVE}</p>
-          <p className="text-[11px] text-[#7F160C]/70 mt-0.5">Active Community Member (₹100)</p>
+          <p className="text-lg sm:text-2xl font-black text-[#7F160C] mt-1 sm:mt-2">{countByTier.ACTIVE}</p>
+          <p className="text-[10px] sm:text-[11px] text-[#7F160C]/70 mt-0.5 truncate hidden sm:block">Active Member (₹100)</p>
         </div>
       </div>
 
@@ -573,8 +573,86 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
             <p className="text-sm font-semibold">No members found matching your search.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm min-w-[720px]">
+          <>
+            {/* Mobile Member Cards (md:hidden) */}
+            <div className="md:hidden divide-y divide-[#E7D8C8]/60">
+              {filteredMembers.map((member) => {
+                const normalizedMemberTier = normalizeTier(member.tier);
+                const currTierIdx = TIER_ORDER.indexOf(normalizedMemberTier);
+                const canUpgrade = currTierIdx < TIER_ORDER.length - 1;
+                const nextTier = canUpgrade ? TIER_ORDER[currTierIdx + 1] : null;
+                const isLoading = actionLoadingId === member.id;
+
+                return (
+                  <div
+                    key={member.id}
+                    onClick={() => handleOpenDetails(member)}
+                    className="p-3.5 space-y-2.5 active:bg-[#FAF3EA]/50 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-full bg-[#FAF3EA] border border-[#E7D8C8] text-[#7F160C] flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                          {member.name.charAt(0)}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-[#2B201A] text-sm truncate">{member.name}</p>
+                          <p className="text-[11px] text-[#2B201A]/60 truncate">{member.role || "Devotee Member"}</p>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${
+                          normalizedMemberTier === "PATRON"
+                            ? "bg-amber-100 text-amber-900 border border-amber-200"
+                            : normalizedMemberTier === "CO_PATRON"
+                            ? "bg-purple-100 text-purple-900 border border-purple-200"
+                            : "bg-emerald-100 text-emerald-900 border border-emerald-200"
+                        }`}
+                      >
+                        {normalizedMemberTier === "CO_PATRON" ? "Co-Patron" : normalizedMemberTier}
+                      </span>
+                    </div>
+
+                    {(member.phone || member.city) && (
+                      <div className="flex items-center justify-between text-xs text-[#2B201A]/80 bg-[#FAF6F0] px-3 py-1.5 rounded-lg border border-[#E7D8C8]/60">
+                        <span className="truncate">{member.phone || member.email || "—"}</span>
+                        <span className="text-[11px] text-[#2B201A]/60 shrink-0">
+                          {member.city ? `${member.city}${member.state ? `, ${member.state}` : ""}` : ""}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-[11px] text-[#7F160C] font-semibold flex items-center gap-1">
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>View Details & History</span>
+                      </span>
+
+                      <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                        {canUpgrade && nextTier && (
+                          <button
+                            onClick={() => handleTierChange(member, nextTier)}
+                            disabled={isLoading}
+                            className="px-2 py-1 rounded bg-[#7F160C]/10 hover:bg-[#7F160C] hover:text-white text-[#7F160C] text-[11px] font-bold transition-colors cursor-pointer"
+                          >
+                            Upgrade
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleOpenEdit(member)}
+                          className="p-1 rounded bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View (hidden md:block) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm min-w-[720px]">
               <thead className="bg-[#FAF6F0] border-b border-[#E7D8C8] text-[#2B201A]/70 uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="py-3 px-4 sm:px-5">Member Name & Role</th>
@@ -782,7 +860,8 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
               </tbody>
             </table>
           </div>
-        )}
+        </>
+      )}
       </div>
 
       {/* MODAL: ADD NEW MEMBER */}

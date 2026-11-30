@@ -312,6 +312,47 @@ const SEARCH_DATABASE: SearchResultItem[] = [
     icon: Briefcase,
     keywords: ["yuva", "rozgar", "jobs", "business", "startup", "mentorship", "युवा", "रोजगार"],
   },
+
+  // 4. Initiatives
+  {
+    id: "init-matrimonial",
+    title: "Matrimonial Registration",
+    titleHi: "वैवाहिक प्रकोष्ठ पंजीकरण",
+    category: "service",
+    categoryLabel: "Matrimonial",
+    categoryLabelHi: "वैवाहिक",
+    description: "Register matrimonial biodata and profiles for Vaish Samaj youth.",
+    descriptionHi: "वैश्य समाज युवक-युवती वैवाहिक बायोडाटा एवं प्रोफाइल पंजीकरण।",
+    href: "/initiatives/matrimonial",
+    icon: Users,
+    keywords: ["matrimonial", "marriage", "shaadi", "rishta", "biodata", "vivah", "विवाह", "शादी", "रिश्ता"],
+  },
+  {
+    id: "init-job-portal",
+    title: "Job Placement & Career",
+    titleHi: "रोजगार सहायता आवेदन",
+    category: "service",
+    categoryLabel: "Job",
+    categoryLabelHi: "रोजगार",
+    description: "Submit job seeker profile and career placement applications.",
+    descriptionHi: "युवाओं हेतु नौकरी एवं कॉर्पोरेट रोजगार सहायता आवेदन।",
+    href: "/initiatives/job",
+    icon: Briefcase,
+    keywords: ["job", "career", "employment", "rozgar", "placement", "resume", "नौकरी", "रोजगार"],
+  },
+  {
+    id: "init-business-exchange",
+    title: "Business Exchange & Networking",
+    titleHi: "व्यापार विनिमय पंजीकरण",
+    category: "service",
+    categoryLabel: "Business",
+    categoryLabelHi: "व्यापार",
+    description: "Register your business for community B2B trade exchange and partnership.",
+    descriptionHi: "वैश्य व्यापारिक नेटवर्किंग व B2B व्यापार विनिमय पंजीकरण।",
+    href: "/initiatives/business-exchange",
+    icon: Building,
+    keywords: ["business", "trade", "exchange", "b2b", "vyapar", "partnership", "उद्योग", "व्यापार"],
+  },
 ];
 
 const SUGGESTED_CHIPS = [

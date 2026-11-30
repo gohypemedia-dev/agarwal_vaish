@@ -17,7 +17,7 @@ function createClient() {
 }
 
 // Bump schema version to force re-instantiation on dev server hot-reloads
-const SCHEMA_VERSION = "2026-11-23-membershipRegistration-v5";
+const SCHEMA_VERSION = "2026-11-30-initiatives-v3";
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
   _schemaVersion?: string;
@@ -26,7 +26,7 @@ const globalForPrisma = globalThis as unknown as {
 if (
   globalForPrisma._schemaVersion !== SCHEMA_VERSION ||
   !globalForPrisma.prisma ||
-  !("membershipRegistration" in globalForPrisma.prisma)
+  !("matrimonialProfile" in (globalForPrisma.prisma as any))
 ) {
   globalForPrisma.prisma = undefined;
   globalForPrisma._schemaVersion = SCHEMA_VERSION;

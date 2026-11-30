@@ -95,12 +95,12 @@ export default function Header() {
     {
       id: "initiatives",
       label: "Initiatives",
-      href: "#",
+      href: "/initiatives",
       subItems: [
-        { label: "Matrimonial", href: "#" },
-        { label: "Job", href: "#" },
-        { label: "Business Exchange", href: "#" },
-        { label: "Blood Donation", href: "#" },
+        { label: "Matrimonial", href: "/initiatives/matrimonial" },
+        { label: "Job", href: "/initiatives/job" },
+        { label: "Business Exchange", href: "/initiatives/business-exchange" },
+        { label: "Blood Donation", href: "/contact" },
       ],
     },
     {
@@ -202,7 +202,7 @@ export default function Header() {
                   <Link
                     href={sec.href}
                     onClick={(e) => {
-                      if (sec.id === "initiatives" || sec.href === "#") {
+                      if (sec.href === "#") {
                         e.preventDefault();
                       } else if (sec.href === pathname || (sec.href === "/about" && pathname === "/about")) {
                         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -232,7 +232,7 @@ export default function Header() {
                             key={i}
                             href={sub.href}
                             onClick={(e) => {
-                              if (sec.id === "initiatives" || sub.href === "#") {
+                              if (sub.href === "#") {
                                 e.preventDefault();
                                 return;
                               }
@@ -413,7 +413,7 @@ export default function Header() {
                               key={i}
                               href={sub.href}
                               onClick={(e) => {
-                                if (sec.id === "initiatives" || sub.href === "#") {
+                                if (sub.href === "#") {
                                   e.preventDefault();
                                   return;
                                 }

@@ -9,6 +9,7 @@ import {
   Package,
   Users,
   Loader2,
+  Briefcase,
   type LucideIcon,
 } from "lucide-react";
 import { useAdminNavigation } from "./AdminNavigationContext";
@@ -26,6 +27,7 @@ export default function AdminNav() {
   const isEvents = effectivePath.startsWith("/admin/events");
   const isGallery = effectivePath.startsWith("/admin/gallery");
   const isDonations = effectivePath.startsWith("/admin/donations");
+  const isInitiatives = effectivePath.startsWith("/admin/initiatives");
 
   const links = [
     {
@@ -33,6 +35,12 @@ export default function AdminNav() {
       label: "Members",
       active: isMembers,
       icon: Users,
+    },
+    {
+      href: "/admin/initiatives",
+      label: "Initiatives",
+      active: isInitiatives,
+      icon: Briefcase,
     },
     {
       href: "/admin/events",
@@ -81,7 +89,7 @@ export default function AdminNav() {
               e.preventDefault();
               navigate(link.href);
             }}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               link.active
                 ? "bg-[#2B201A] text-white shadow-xs"
                 : "text-[#2B201A]/70 hover:text-[#2B201A] hover:bg-[#FBF2E7]"

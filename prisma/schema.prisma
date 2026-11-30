@@ -387,3 +387,122 @@ enum UserActivityType {
   LOGOUT
   PROFILE_UPDATED
 }
+
+// ==========================================
+// INITIATIVES MODELS
+// ==========================================
+
+// 1. Matrimonial Profiles
+model MatrimonialProfile {
+  id                  String   @id @default(cuid())
+  profileId           String   @unique
+  profileFor          String   @default("SELF") // SELF, SON, DAUGHTER, BROTHER, SISTER, RELATIVE
+  fullName            String
+  gender              String   // MALE, FEMALE
+  dob                 String?  // YYYY-MM-DD
+  age                 Int?
+  height              String?  // e.g. 5'8"
+  gotra               String?
+  motherGotra         String?  // Nanihal Gotra
+  maritalStatus       String   @default("NEVER_MARRIED") // NEVER_MARRIED, DIVORCED, WIDOWED
+  manglik             String   @default("NO") // NO, YES, ANSHIK, DONT_KNOW
+  education           String?
+  occupation          String?
+  employedIn          String?  // Business, Private, Govt, Self-Employed
+  annualIncome        String?
+  fatherName          String?
+  fatherOccupation    String?
+  motherName          String?
+  motherOccupation    String?
+  familyType          String?  // Nuclear, Joint
+  familyValues        String?  // Traditional, Moderate, Liberal
+  siblings            String?
+  city                String
+  state               String
+  nativePlace         String?
+  phone               String
+  alternatePhone      String?
+  email               String?
+  partnerExpectations String?
+  photoUrl            String?
+  photos              String[] @default([])
+  status              String   @default("PENDING") // PENDING, VERIFIED, CONTACTED, ARCHIVED
+  adminNotes          String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([gender, maritalStatus])
+  @@index([phone])
+}
+
+// 2. Job Seeker Applications
+model JobApplication {
+  id                 String   @id @default(cuid())
+  applicationId      String   @unique
+  fullName           String
+  gender             String?
+  dob                String?
+  phone              String
+  alternatePhone     String?
+  email              String
+  city               String
+  state              String
+  nativePlace        String?
+  gotra              String?
+  education          String   // Highest Degree / Qualification
+  specialization     String?  // Stream / Major
+  skills             String   // Key Skills (comma-separated or text)
+  experienceYears    String   @default("0") // Fresher, 1-2 Years, 3-5 Years, 5+ Years
+  currentCompany     String?
+  currentDesignation String?
+  currentCtc         String?
+  expectedCtc        String?
+  preferredJobType   String   @default("FULL_TIME") // FULL_TIME, PART_TIME, REMOTE, INTERNSHIP
+  preferredRoles     String?  // Roles interested in
+  preferredCities    String?  // Preferred work locations
+  resumeUrl          String?  // Link or file URL
+  resumeFileName     String?  // Original file name
+  bio                String?  // Summary / Cover note
+  status             String   @default("PENDING") // PENDING, SHORTLISTED, CONTACTED, PLACED, REJECTED
+  adminNotes         String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([phone])
+  @@index([email])
+}
+
+// 3. Business Exchange Listings
+model BusinessListing {
+  id              String   @id @default(cuid())
+  listingId       String   @unique
+  businessName    String
+  ownerName       String
+  category        String   // Manufacturing, Retail, Wholesale, IT, Construction, Textile, FMCG, Finance, Healthcare, Services, Other
+  industry        String?  // Sub-category
+  phone           String
+  alternatePhone  String?
+  email           String
+  city            String
+  state           String
+  address         String?
+  pincode         String?
+  description     String   // Business overview / Products / Services
+  offerings       String?  // What we sell / provide
+  requirements    String?  // What we need (partners, dealers, clients, suppliers, investors)
+  yearEstablished String?
+  gstin           String?
+  website         String?
+  turnoverRange   String?  // Annual Turnover range
+  status          String   @default("PENDING") // PENDING, VERIFIED, ACTIVE, ARCHIVED
+  adminNotes      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([category])
+  @@index([city])
+  @@index([phone])
+}

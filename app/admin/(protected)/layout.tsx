@@ -46,7 +46,7 @@ export default async function ProtectedAdminLayout({
           </div>
 
           {/* Mobile Navigation Sub-bar */}
-          <div className="lg:hidden border-t border-[#E7D8C8]/60 bg-[#FFFDF9] px-3 py-1.5 overflow-x-auto no-scrollbar scroll-smooth">
+          <div className="lg:hidden border-t border-[#E7D8C8]/60 bg-[#FFFDF9] px-2.5 py-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth">
             <AdminNav />
           </div>
         </header>
