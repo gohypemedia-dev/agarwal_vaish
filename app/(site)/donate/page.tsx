@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import HeadingDivider from "@/components/HeadingDivider";
+import UpiPaymentMeta from "@/components/UpiPaymentMeta";
 import { saveAccountSession } from "@/lib/client/account-session";
 
 const PRESET_AMOUNTS = [499, 999, 1499, 2100, 5100, 11000];
@@ -472,48 +473,10 @@ ${utr ? `- UTR / Ref No: ${utr}` : ""}
                         />
                       </div>
 
-                      <div className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-[#7F160C] font-bold">
-                        <span>UPI ID:</span>
-                        <span className="font-mono text-[#7F160C] select-all">aggarwalvaishvikassangathan@idbi</span>
-                        <button
-                          type="button"
-                          onClick={handleCopyUpi}
-                          className="ml-1 text-[#007A5E] hover:text-[#0B6E4F] cursor-pointer"
-                          title="Copy UPI ID"
-                        >
-                          {copiedUpi ? (
-                            <CheckCheck className="w-3.5 h-3.5 text-emerald-600 inline" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5 inline" />
-                          )}
-                        </button>
-                      </div>
-                      {copiedUpi && (
-                        <p className="text-[10px] text-emerald-600 font-bold mt-0.5">UPI ID कॉपी हो गई! (Copied)</p>
-                      )}
-
-                      <div className="mt-2.5 pt-2 border-t border-gray-100 w-full flex items-center justify-center gap-3">
-                        <div className="flex items-center gap-1 font-black italic text-[11px] tracking-wider text-[#002D62]">
-                          <span>BHIM</span>
-                          <span className="text-[#00A859]">▶</span>
-                          <span>UPI</span>
-                        </div>
-                      </div>
-
-                      <div className="mt-1.5 flex items-center justify-center gap-2 flex-wrap">
-                        <div className="flex items-center gap-0.5 bg-[#F8FAFC] border border-gray-200 px-1.5 py-0.5 rounded text-[9px] font-bold text-gray-700">
-                          <span className="text-blue-500 font-extrabold">G</span>
-                          <span className="text-red-500 font-extrabold">P</span>
-                          <span className="text-amber-500 font-extrabold">a</span>
-                          <span className="text-green-500 font-extrabold">y</span>
-                        </div>
-                        <div className="bg-[#002E6E] text-white px-1.5 py-0.5 rounded text-[9px] font-extrabold">
-                          <span>Pay</span><span className="text-[#00BAF2]">tm</span>
-                        </div>
-                        <div className="bg-[#5F259F] text-white px-1.5 py-0.5 rounded text-[9px] font-extrabold">
-                          पे PhonePe
-                        </div>
-                      </div>
+                      <UpiPaymentMeta
+                        copied={copiedUpi}
+                        onCopy={handleCopyUpi}
+                      />
                     </div>
                   </div>
 

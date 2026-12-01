@@ -17,6 +17,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useApp } from "@/context/AppContext";
 import { MEMBERSHIP_PLANS, formatINR } from "@/lib/donation-config";
 import HeadingDivider from "@/components/HeadingDivider";
+import UpiPaymentMeta from "@/components/UpiPaymentMeta";
 import { saveAccountSession } from "@/lib/client/account-session";
 import {
   sanitizeEmail,
@@ -984,54 +985,12 @@ export default function MembershipPage() {
                           />
                         </div>
 
-                        {/* UPI ID */}
-                        <div className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#7F160C] font-bold">
-                          <span>UPI ID:</span>
-                          <span className="font-mono text-[#7F160C] select-all">aggarwalvaishvikassangathan@idbi</span>
-                          <button
-                            type="button"
-                            onClick={handleCopyUpi}
-                            className="ml-1 text-[#007A5E] hover:text-[#0B6E4F] cursor-pointer"
-                            title="Copy UPI ID"
-                          >
-                            {copiedUpi ? (
-                              <CheckCheck className="w-3.5 h-3.5 text-emerald-600 inline" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5 inline" />
-                            )}
-                          </button>
-                        </div>
-
-                        {/* BHIM UPI Badge */}
-                        <div className="mt-3 pt-2.5 border-t border-gray-100 w-full flex items-center justify-center gap-3">
-                          <div className="flex items-center gap-1 font-black italic text-xs tracking-wider text-[#002D62]">
-                            <span>BHIM</span>
-                            <span className="text-[#00A859]">▶</span>
-                            <span>UPI</span>
-                          </div>
-                        </div>
-
-                        {/* Payment App Badges */}
-                        <div className="mt-2 flex items-center justify-center gap-3">
-                          <div className="flex items-center gap-1 bg-[#F8FAFC] border border-gray-200 px-2 py-0.5 rounded text-[11px] font-bold text-gray-700">
-                            <span className="text-blue-500 font-extrabold">G</span>
-                            <span className="text-red-500 font-extrabold">P</span>
-                            <span className="text-amber-500 font-extrabold">a</span>
-                            <span className="text-green-500 font-extrabold">y</span>
-                          </div>
-                          <div className="bg-[#002E6E] text-white px-2 py-0.5 rounded text-[11px] font-extrabold">
-                            <span>Pay</span><span className="text-[#00BAF2]">tm</span>
-                          </div>
-                          <div className="bg-[#5F259F] text-white px-2 py-0.5 rounded text-[11px] font-extrabold">
-                            पे PhonePe
-                          </div>
-                        </div>
-
-                        {/* Bilingual Footer */}
-                        <div className="mt-2.5 pt-2 border-t border-gray-100 text-[10px] text-gray-500 font-medium leading-tight">
-                          <p>सभी UPI Apps से भुगतान स्वीकार किया जाता है ।</p>
-                          <p className="text-[9px] text-gray-400 mt-0.5">Payment Accepted from all UPI Apps</p>
-                        </div>
+                        {/* UPI ID + Real Payment App Logos */}
+                        <UpiPaymentMeta
+                          copied={copiedUpi}
+                          onCopy={handleCopyUpi}
+                          showHindiFooter={true}
+                        />
                       </div>
                     </div>
                   </div>
