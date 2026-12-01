@@ -53,6 +53,13 @@ export async function POST(req: Request) {
 
     const donorId = generateInitiativeId("BLD");
 
+    if (!(prisma as any).bloodDonor?.create) {
+      return NextResponse.json(
+        { error: "Database client needs reload. Please restart the dev server (npm run dev) and try again." },
+        { status: 503 }
+      );
+    }
+
     const donor = await prisma.bloodDonor.create({
       data: {
         donorId,
@@ -87,7 +94,7 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error("Blood donor registration error:", error);
     return NextResponse.json(
-      { error: "Failed to register blood donor. Please try again later." },
+      { error: error?.message || "Failed to register blood donor. Please try again later." },
       { status: 500 }
     );
   }
