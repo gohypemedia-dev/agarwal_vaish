@@ -4,6 +4,7 @@ import InitiativesManager, {
   MatrimonialItem,
   JobItem,
   BusinessItem,
+  BloodDonorItem,
 } from "@/components/admin/initiatives/InitiativesManager";
 
 export const dynamic = "force-dynamic";
@@ -33,10 +34,17 @@ export default async function AdminInitiativesPage() {
       })
     : Promise.resolve([]);
 
-  const [rawMatrimonials, rawJobs, rawBusinesses] = await Promise.all([
+  const bloodPromise = (prisma as any).bloodDonor?.findMany
+    ? (prisma as any).bloodDonor.findMany({
+        orderBy: { createdAt: "desc" },
+      })
+    : Promise.resolve([]);
+
+  const [rawMatrimonials, rawJobs, rawBusinesses, rawBloodDonors] = await Promise.all([
     matrimonialPromise,
     jobPromise,
     businessPromise,
+    bloodPromise,
   ]);
 
   const initialMatrimonial: MatrimonialItem[] = rawMatrimonials.map((m: any) => ({
@@ -134,11 +142,36 @@ export default async function AdminInitiativesPage() {
     createdAt: b.createdAt.toISOString(),
   }));
 
+  const initialBloodDonors: BloodDonorItem[] = rawBloodDonors.map((d: any) => ({
+    id: d.id,
+    donorId: d.donorId,
+    fullName: d.fullName,
+    gender: d.gender,
+    dob: d.dob,
+    age: d.age,
+    bloodGroup: d.bloodGroup,
+    gotra: d.gotra,
+    phone: d.phone,
+    alternatePhone: d.alternatePhone,
+    email: d.email,
+    city: d.city,
+    state: d.state,
+    address: d.address,
+    lastDonatedDate: d.lastDonatedDate,
+    availabilityStatus: d.availabilityStatus,
+    medicalConditions: d.medicalConditions,
+    willingForEmergency: d.willingForEmergency,
+    status: d.status,
+    adminNotes: d.adminNotes,
+    createdAt: d.createdAt.toISOString(),
+  }));
+
   return (
     <InitiativesManager
       initialMatrimonial={initialMatrimonial}
       initialJobs={initialJobs}
       initialBusiness={initialBusiness}
+      initialBloodDonors={initialBloodDonors}
     />
   );
 }

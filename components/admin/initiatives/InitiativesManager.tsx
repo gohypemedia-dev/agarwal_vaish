@@ -31,6 +31,8 @@ import {
   Heart,
   ShieldCheck,
   Maximize2,
+  Droplet,
+  HeartPulse,
 } from "lucide-react";
 
 export interface MatrimonialItem {
@@ -128,10 +130,35 @@ export interface BusinessItem {
   createdAt: string;
 }
 
+export interface BloodDonorItem {
+  id: string;
+  donorId: string;
+  fullName: string;
+  gender: string | null;
+  dob: string | null;
+  age: number | null;
+  bloodGroup: string;
+  gotra: string | null;
+  phone: string;
+  alternatePhone: string | null;
+  email: string | null;
+  city: string;
+  state: string;
+  address: string | null;
+  lastDonatedDate: string | null;
+  availabilityStatus: string;
+  medicalConditions: string | null;
+  willingForEmergency: boolean;
+  status: string;
+  adminNotes: string | null;
+  createdAt: string;
+}
+
 interface InitiativesManagerProps {
   initialMatrimonial: MatrimonialItem[];
   initialJobs: JobItem[];
   initialBusiness: BusinessItem[];
+  initialBloodDonors: BloodDonorItem[];
 }
 
 // Helper to clean any bilingual or Hindi parentheses from display values
@@ -148,12 +175,14 @@ export default function InitiativesManager({
   initialMatrimonial,
   initialJobs,
   initialBusiness,
+  initialBloodDonors,
 }: InitiativesManagerProps) {
-  const [activeTab, setActiveTab] = useState<"matrimonial" | "job" | "business">("matrimonial");
+  const [activeTab, setActiveTab] = useState<"matrimonial" | "job" | "business" | "blood">("matrimonial");
 
   const [matrimonials, setMatrimonials] = useState<MatrimonialItem[]>(initialMatrimonial);
   const [jobs, setJobs] = useState<JobItem[]>(initialJobs);
   const [businesses, setBusinesses] = useState<BusinessItem[]>(initialBusiness);
+  const [bloodDonors, setBloodDonors] = useState<BloodDonorItem[]>(initialBloodDonors);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState("");
@@ -163,6 +192,7 @@ export default function InitiativesManager({
   const [selectedMatrimonial, setSelectedMatrimonial] = useState<MatrimonialItem | null>(null);
   const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
   const [selectedBusiness, setSelectedBusiness] = useState<BusinessItem | null>(null);
+  const [selectedBloodDonor, setSelectedBloodDonor] = useState<BloodDonorItem | null>(null);
 
   // Lightbox for photos
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -172,7 +202,7 @@ export default function InitiativesManager({
   const [currentNote, setCurrentNote] = useState("");
 
   const updateStatus = async (
-    type: "matrimonial" | "job" | "business",
+    type: "matrimonial" | "job" | "business" | "blood",
     id: string,
     newStatus: string,
     notes?: string
@@ -220,6 +250,17 @@ export default function InitiativesManager({
             prev ? { ...prev, status: newStatus, adminNotes: notes ?? prev.adminNotes } : null
           );
         }
+      } else if (type === "blood") {
+        setBloodDonors((prev) =>
+          prev.map((item) =>
+            item.id === id ? { ...item, status: newStatus, adminNotes: notes ?? item.adminNotes } : item
+          )
+        );
+        if (selectedBloodDonor?.id === id) {
+          setSelectedBloodDonor((prev) =>
+            prev ? { ...prev, status: newStatus, adminNotes: notes ?? prev.adminNotes } : null
+          );
+        }
       }
     } catch (err: any) {
       alert("Error: " + err.message);
@@ -228,7 +269,7 @@ export default function InitiativesManager({
     }
   };
 
-  const deleteItem = async (type: "matrimonial" | "job" | "business", id: string) => {
+  const deleteItem = async (type: "matrimonial" | "job" | "business" | "blood", id: string) => {
     if (!confirm("Are you sure you want to delete this record permanently?")) return;
 
     try {
@@ -247,6 +288,9 @@ export default function InitiativesManager({
       } else if (type === "business") {
         setBusinesses((prev) => prev.filter((i) => i.id !== id));
         setSelectedBusiness(null);
+      } else if (type === "blood") {
+        setBloodDonors((prev) => prev.filter((i) => i.id !== id));
+        setSelectedBloodDonor(null);
       }
     } catch (err: any) {
       alert("Error: " + err.message);
@@ -300,6 +344,20 @@ export default function InitiativesManager({
     return matchesStatus && matchesSearch;
   });
 
+  const filteredBloodDonors = bloodDonors.filter((d) => {
+    const matchesStatus = statusFilter === "ALL" || d.status === statusFilter;
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      !q ||
+      d.donorId.toLowerCase().includes(q) ||
+      d.fullName.toLowerCase().includes(q) ||
+      d.bloodGroup.toLowerCase().includes(q) ||
+      d.phone.includes(q) ||
+      d.city.toLowerCase().includes(q) ||
+      (d.gotra && d.gotra.toLowerCase().includes(q));
+    return matchesStatus && matchesSearch;
+  });
+
   return (
     <div className="space-y-6">
       {/* HEADER & OVERVIEW STATS */}
@@ -309,7 +367,7 @@ export default function InitiativesManager({
             Initiatives Management
           </h1>
           <p className="text-xs sm:text-sm text-[#2B201A]/60">
-            Review and manage registrations for Matrimonial, Job Placement, and Business Exchange.
+            Review and manage registrations for Matrimonial, Job Placement, Business Exchange, and Blood Donation.
           </p>
         </div>
 
@@ -342,6 +400,15 @@ export default function InitiativesManager({
               </span>
             </span>
           </div>
+          <div className="px-3 py-2 rounded-xl bg-white border border-[#E7D8C8] shadow-2xs text-center shrink-0">
+            <span className="text-[10px] uppercase font-bold text-gray-500 block">Blood Donors</span>
+            <span className="font-bold text-base text-[#7F160C]">
+              {bloodDonors.length}{" "}
+              <span className="text-[11px] font-normal text-amber-600">
+                ({bloodDonors.filter((d) => d.status === "PENDING").length} new)
+              </span>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -353,14 +420,14 @@ export default function InitiativesManager({
             setStatusFilter("ALL");
             setSearchQuery("");
           }}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === "matrimonial"
               ? "bg-[#7F160C] text-white shadow-sm"
               : "bg-white text-gray-700 hover:bg-[#FAF3EA] border border-[#E7D8C8]"
           }`}
         >
           <Users className="w-4 h-4" />
-          <span>💍 Matrimonial ({matrimonials.length})</span>
+          <span>Matrimonial ({matrimonials.length})</span>
         </button>
 
         <button
@@ -369,14 +436,14 @@ export default function InitiativesManager({
             setStatusFilter("ALL");
             setSearchQuery("");
           }}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === "job"
               ? "bg-[#7F160C] text-white shadow-sm"
               : "bg-white text-gray-700 hover:bg-[#FAF3EA] border border-[#E7D8C8]"
           }`}
         >
           <Briefcase className="w-4 h-4" />
-          <span>💼 Job Applications ({jobs.length})</span>
+          <span>Job Applications ({jobs.length})</span>
         </button>
 
         <button
@@ -385,14 +452,30 @@ export default function InitiativesManager({
             setStatusFilter("ALL");
             setSearchQuery("");
           }}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === "business"
               ? "bg-[#7F160C] text-white shadow-sm"
               : "bg-white text-gray-700 hover:bg-[#FAF3EA] border border-[#E7D8C8]"
           }`}
         >
           <HeartHandshake className="w-4 h-4" />
-          <span>🏢 Business Exchange ({businesses.length})</span>
+          <span>Business Exchange ({businesses.length})</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab("blood");
+            setStatusFilter("ALL");
+            setSearchQuery("");
+          }}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+            activeTab === "blood"
+              ? "bg-[#7F160C] text-white shadow-sm"
+              : "bg-white text-gray-700 hover:bg-[#FAF3EA] border border-[#E7D8C8]"
+          }`}
+        >
+          <Droplet className="w-4 h-4" />
+          <span>Blood Donation ({bloodDonors.length})</span>
         </button>
       </div>
 
@@ -409,7 +492,9 @@ export default function InitiativesManager({
                 ? "Search by Name, ID, Phone, City, Gotra..."
                 : activeTab === "job"
                 ? "Search by Name, ID, Skills, Education, City..."
-                : "Search by Business Name, Owner, City, Category..."
+                : activeTab === "business"
+                ? "Search by Business Name, Owner, City, Category..."
+                : "Search by Name, Blood Group (e.g. O+), City, Phone..."
             }
             className="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm focus:border-[#7F160C] focus:ring-1 focus:ring-[#7F160C] outline-none"
           />
@@ -988,6 +1073,185 @@ export default function InitiativesManager({
                             onClick={() => {
                               setSelectedBusiness(b);
                               setCurrentNote(b.adminNotes || "");
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-[#FAF3EA] text-[#7F160C] hover:bg-[#7F160C] hover:text-white font-bold text-xs transition-colors cursor-pointer inline-flex items-center gap-1 shadow-2xs"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* 4. BLOOD DONATION TAB TABLE */}
+      {activeTab === "blood" && (
+        <div className="bg-white rounded-2xl border border-[#E7D8C8] shadow-xs overflow-hidden">
+          {filteredBloodDonors.length === 0 ? (
+            <div className="p-12 text-center text-gray-500 space-y-2">
+              <Droplet className="w-10 h-10 mx-auto text-gray-300" />
+              <p className="font-bold text-sm">No blood donors found.</p>
+              <p className="text-xs text-gray-400">Registrations from /initiatives/blood-donation will appear here.</p>
+            </div>
+          ) : (
+            <>
+              {/* Mobile Card View (md:hidden) */}
+              <div className="md:hidden divide-y divide-gray-100">
+                {filteredBloodDonors.map((d) => (
+                  <div key={d.id} className="p-3.5 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-[#7F160C] flex items-center justify-center font-black text-sm shrink-0 shadow-2xs">
+                          {d.bloodGroup}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-gray-900 text-sm truncate">{d.fullName}</div>
+                          <div className="text-[11px] text-gray-500 font-mono">
+                            <span className="font-bold text-[#7F160C]">{d.donorId}</span> • {cleanDisplay(d.city)}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${
+                          d.status === "VERIFIED" || d.status === "ACTIVE"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : d.status === "PENDING"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-gray-100 text-gray-700"
+                        }`}
+                      >
+                        {d.status}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-[11px] bg-[#FFFDF9] p-2.5 rounded-xl border border-[#E8DFD3]">
+                      <div>
+                        <span className="text-gray-400 block font-medium">Availability:</span>
+                        <span className="font-semibold text-gray-800">{d.availabilityStatus.replace(/_/g, " ")}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-400 block font-medium">Location:</span>
+                        <span className="font-semibold text-gray-800 truncate block">{cleanDisplay(d.city)}, {cleanDisplay(d.state)}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-400 block font-medium">Age / Gotra:</span>
+                        <span className="font-semibold text-gray-800">
+                          {d.age ? `${d.age} Yrs` : "—"} {d.gotra ? `• ${cleanDisplay(d.gotra)}` : ""}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-gray-400 block font-medium">Emergency Ready:</span>
+                        <span className="font-semibold text-emerald-800">{d.willingForEmergency ? "Yes" : "No"}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <a
+                        href={`https://wa.me/91${d.phone}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs hover:bg-emerald-700 transition-colors"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                      </a>
+                      <a
+                        href={`tel:${d.phone}`}
+                        className="p-2 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center shrink-0 hover:bg-gray-200 transition-colors"
+                      >
+                        <Phone className="w-4 h-4" />
+                      </a>
+                      <button
+                        onClick={() => {
+                          setSelectedBloodDonor(d);
+                          setCurrentNote(d.adminNotes || "");
+                        }}
+                        className="flex-1 py-2 px-3 rounded-lg bg-[#FAF3EA] text-[#7F160C] hover:bg-[#7F160C] hover:text-white font-bold text-xs flex items-center justify-center gap-1.5 border border-[#E8DFD3] transition-colors shadow-2xs cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>View Details</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table View (hidden md:block) */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-[#FAF3EA] text-[#7F160C] uppercase text-[11px] font-bold tracking-wider border-b border-[#E7D8C8]">
+                    <tr>
+                      <th className="py-3 px-4">Blood Group</th>
+                      <th className="py-3 px-4">Donor ID</th>
+                      <th className="py-3 px-4">Donor Name</th>
+                      <th className="py-3 px-4">Age / Gotra</th>
+                      <th className="py-3 px-4">Location</th>
+                      <th className="py-3 px-4">Availability</th>
+                      <th className="py-3 px-4">Contact</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {filteredBloodDonors.map((d) => (
+                      <tr key={d.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="py-3 px-4">
+                          <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-[#7F160C] font-black text-sm shadow-2xs">
+                            {d.bloodGroup}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 font-mono font-bold text-[#7F160C]">
+                          {d.donorId}
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="font-bold text-gray-900">{d.fullName}</div>
+                          <div className="text-[11px] text-gray-500">
+                            {d.gender || "—"} {d.willingForEmergency ? "• Emergency Ready" : ""}
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="font-semibold text-gray-800">{d.age ? `${d.age} Yrs` : "—"}</div>
+                          <div className="text-[11px] text-gray-500">{cleanDisplay(d.gotra)}</div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="font-medium text-gray-800">{cleanDisplay(d.city)}</div>
+                          <div className="text-[11px] text-gray-500">{cleanDisplay(d.state)}</div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="font-semibold text-gray-800 text-xs">
+                            {d.availabilityStatus.replace(/_/g, " ")}
+                          </span>
+                          {d.lastDonatedDate && (
+                            <div className="text-[11px] text-gray-500">Last: {d.lastDonatedDate}</div>
+                          )}
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="font-mono font-semibold text-gray-900">{d.phone}</div>
+                          {d.email && <div className="text-[11px] text-gray-500">{d.email}</div>}
+                        </td>
+                        <td className="py-3 px-4">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                              d.status === "VERIFIED" || d.status === "ACTIVE"
+                                ? "bg-emerald-100 text-emerald-800"
+                                : d.status === "PENDING"
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-gray-100 text-gray-700"
+                            }`}
+                          >
+                            {d.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            onClick={() => {
+                              setSelectedBloodDonor(d);
+                              setCurrentNote(d.adminNotes || "");
                             }}
                             className="px-3 py-1.5 rounded-lg bg-[#FAF3EA] text-[#7F160C] hover:bg-[#7F160C] hover:text-white font-bold text-xs transition-colors cursor-pointer inline-flex items-center gap-1 shadow-2xs"
                           >
@@ -1815,6 +2079,235 @@ export default function InitiativesManager({
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Delete Listing</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          4. BLOOD DONOR DETAILS MODAL
+          ======================================================== */}
+      {selectedBloodDonor && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto">
+          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[94vh] sm:max-h-[92vh] overflow-y-auto border border-[#E8DFD3] shadow-2xl p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
+            
+            {/* Header */}
+            <div className="flex items-start justify-between border-b border-[#E8DFD3] pb-3 sm:pb-4 gap-2">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-rose-50 border-2 border-[#7F160C] text-[#7F160C] flex items-center justify-center font-black text-xl sm:text-2xl shrink-0 shadow-sm">
+                  {selectedBloodDonor.bloodGroup}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <span className="font-mono text-xs font-bold text-[#7F160C] bg-[#FAF3EA] px-2 py-0.5 rounded border border-[#E8DFD3]">
+                      {selectedBloodDonor.donorId}
+                    </span>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                        selectedBloodDonor.status === "VERIFIED" || selectedBloodDonor.status === "ACTIVE"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {selectedBloodDonor.status}
+                    </span>
+                  </div>
+                  <h2 className="font-serif font-bold text-xl sm:text-2xl text-gray-900 truncate">
+                    {selectedBloodDonor.fullName}
+                  </h2>
+                  <p className="text-xs text-gray-500 font-medium">
+                    Blood Group: {selectedBloodDonor.bloodGroup} • {selectedBloodDonor.age ? `${selectedBloodDonor.age} Yrs` : "Age N/A"} • {cleanDisplay(selectedBloodDonor.city)}, {cleanDisplay(selectedBloodDonor.state)}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setSelectedBloodDonor(null)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Quick Contact Bar */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 bg-[#FFFDF9] p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-[#E8DFD3]">
+              <a
+                href={`https://wa.me/91${selectedBloodDonor.phone}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span className="truncate">WhatsApp</span>
+              </a>
+
+              <a
+                href={`tel:${selectedBloodDonor.phone}`}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs"
+              >
+                <Phone className="w-4 h-4 shrink-0" />
+                <span className="truncate">Call Donor</span>
+              </a>
+
+              {selectedBloodDonor.email && (
+                <a
+                  href={`mailto:${selectedBloodDonor.email}`}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs col-span-2 sm:col-span-1"
+                >
+                  <Mail className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Email</span>
+                </a>
+              )}
+            </div>
+
+            {/* Section 1: Donor & Blood Profile */}
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#7F160C] uppercase tracking-wider border-b border-[#E8DFD3] pb-1.5">
+                <Droplet className="w-4 h-4" />
+                <span>1. Donor & Blood Profile</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-[#FFFDF9] p-4 rounded-2xl border border-[#E8DFD3]">
+                <div>
+                  <span className="text-gray-400 font-semibold block">Blood Group</span>
+                  <span className="font-black text-[#7F160C]">{selectedBloodDonor.bloodGroup}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold block">Gender</span>
+                  <span className="font-bold text-gray-900">{selectedBloodDonor.gender || "—"}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold block">Age / DOB</span>
+                  <span className="font-bold text-gray-900">
+                    {selectedBloodDonor.age ? `${selectedBloodDonor.age} Yrs` : "—"}{" "}
+                    {selectedBloodDonor.dob ? `(${selectedBloodDonor.dob})` : ""}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold block">Gotra</span>
+                  <span className="font-bold text-gray-900">{cleanDisplay(selectedBloodDonor.gotra)}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: Location & Contact */}
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#7F160C] uppercase tracking-wider border-b border-[#E8DFD3] pb-1.5">
+                <MapPin className="w-4 h-4" />
+                <span>2. Location & Contact Details</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-[#FFFDF9] p-4 rounded-2xl border border-[#E8DFD3]">
+                <div>
+                  <span className="text-gray-400 font-semibold block">City / District</span>
+                  <span className="font-bold text-gray-900">{cleanDisplay(selectedBloodDonor.city)}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold block">State</span>
+                  <span className="font-bold text-gray-900">{cleanDisplay(selectedBloodDonor.state)}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold block">Primary Phone (WhatsApp)</span>
+                  <span className="font-mono font-bold text-gray-900">{selectedBloodDonor.phone}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold block">Alternate Phone / Email</span>
+                  <span className="font-mono text-gray-800">
+                    {selectedBloodDonor.alternatePhone || selectedBloodDonor.email || "—"}
+                  </span>
+                </div>
+                {selectedBloodDonor.address && (
+                  <div className="col-span-2 sm:col-span-4">
+                    <span className="text-gray-400 font-semibold block">Area / Address</span>
+                    <span className="font-bold text-gray-900">{selectedBloodDonor.address}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Section 3: Availability & Medical Details */}
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#7F160C] uppercase tracking-wider border-b border-[#E8DFD3] pb-1.5">
+                <HeartPulse className="w-4 h-4" />
+                <span>3. Availability & Health Details</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-[#FFFDF9] p-4 rounded-2xl border border-[#E8DFD3]">
+                <div>
+                  <span className="text-gray-400 font-semibold block">Availability Status</span>
+                  <span className="font-bold text-emerald-800">
+                    {selectedBloodDonor.availabilityStatus.replace(/_/g, " ")}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold block">Last Donated Date</span>
+                  <span className="font-bold text-gray-900">{selectedBloodDonor.lastDonatedDate || "Not specified"}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold block">Emergency Consent</span>
+                  <span className="font-bold text-gray-900">
+                    {selectedBloodDonor.willingForEmergency ? "Yes, Ready for Emergency" : "No"}
+                  </span>
+                </div>
+                {selectedBloodDonor.medicalConditions && (
+                  <div className="sm:col-span-3 pt-2 border-t border-gray-100">
+                    <span className="text-gray-400 font-semibold block">Medical Conditions / Notes</span>
+                    <span className="font-medium text-gray-800">{selectedBloodDonor.medicalConditions}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Admin Notes & Status */}
+            <div className="space-y-3 pt-4 border-t border-[#E8DFD3] bg-[#FAF3EA]/40 p-4 rounded-2xl">
+              <div className="flex items-center gap-3">
+                <label className="text-xs font-bold text-gray-800">Status:</label>
+                <select
+                  value={selectedBloodDonor.status}
+                  onChange={(e) =>
+                    updateStatus("blood", selectedBloodDonor.id, e.target.value, currentNote)
+                  }
+                  disabled={isUpdating}
+                  className="p-1.5 rounded-lg border border-gray-300 text-xs font-bold bg-white text-gray-800 outline-none"
+                >
+                  <option value="PENDING">PENDING</option>
+                  <option value="VERIFIED">VERIFIED</option>
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="ARCHIVED">ARCHIVED</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 block mb-1">Coordinator Notes:</label>
+                <textarea
+                  value={currentNote}
+                  onChange={(e) => setCurrentNote(e.target.value)}
+                  placeholder="Internal notes on donor verification or donation drives..."
+                  className="w-full p-2.5 rounded-xl border border-gray-300 text-xs outline-none resize-none bg-white"
+                  rows={2}
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateStatus("blood", selectedBloodDonor.id, selectedBloodDonor.status, currentNote)
+                  }
+                  disabled={isUpdating}
+                  className="px-4 py-2 rounded-xl bg-[#7F160C] text-white font-bold text-xs hover:bg-[#681109] transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
+                >
+                  {isUpdating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                  <span>Save Notes</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => deleteItem("blood", selectedBloodDonor.id)}
+                  disabled={isUpdating}
+                  className="px-3 py-2 rounded-xl bg-red-50 text-red-700 hover:bg-red-100 font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Donor</span>
                 </button>
               </div>
             </div>

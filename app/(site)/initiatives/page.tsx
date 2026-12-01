@@ -46,12 +46,12 @@ export default function InitiativesPage() {
     {
       titleEn: "Blood Donation Network",
       titleHi: "रक्तदान प्रकोष्ठ",
-      descHi: "राज्यव्यापी रक्तदान शिविर एवं आपातकालीन रक्त सहायता हेल्पलाइन नेटवर्क।",
-      descEn: "Statewide blood donation drives and emergency medical assistance support.",
+      descHi: "राज्यव्यापी रक्तदान शिविर एवं आपातकालीन रक्त सहायता हेल्पलाइन नेटवर्क से रक्तदाता के रूप में जुड़ें।",
+      descEn: "Statewide blood donation drives and emergency blood donor registration network.",
       icon: Heart,
-      href: "/contact",
-      ctaHi: "हेल्पलाइन से जुड़ें",
-      ctaEn: "Contact Helpline",
+      href: "/initiatives/blood-donation",
+      ctaHi: "रक्तदाता के रूप में जुड़ें",
+      ctaEn: "Register as Blood Donor",
       status: "ACTIVE",
     },
   ];

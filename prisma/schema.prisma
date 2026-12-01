@@ -506,3 +506,34 @@ model BusinessListing {
   @@index([city])
   @@index([phone])
 }
+
+// 4. Blood Donation Network Donors
+model BloodDonor {
+  id                  String   @id @default(cuid())
+  donorId             String   @unique
+  fullName            String
+  gender              String?  // Male, Female, Other
+  dob                 String?
+  age                 Int?
+  bloodGroup          String   // A+, A-, B+, B-, AB+, AB-, O+, O-
+  gotra               String?
+  phone               String
+  alternatePhone      String?
+  email               String?
+  city                String
+  state               String   @default("Haryana")
+  address             String?
+  lastDonatedDate     String?
+  availabilityStatus  String   @default("AVAILABLE") // AVAILABLE, EMERGENCY_ONLY, TEMPORARILY_UNAVAILABLE
+  medicalConditions   String?
+  willingForEmergency Boolean  @default(true)
+  status              String   @default("PENDING") // PENDING, VERIFIED, ACTIVE, ARCHIVED
+  adminNotes          String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([bloodGroup])
+  @@index([city])
+  @@index([phone])
+}

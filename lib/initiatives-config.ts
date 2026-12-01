@@ -79,7 +79,18 @@ export const HARYANA_DISTRICTS = [
   "Other State",
 ];
 
-export function generateInitiativeId(prefix: "MAT" | "JOB" | "BIZ"): string {
+export const BLOOD_GROUPS = [
+  "A+",
+  "A-",
+  "B+",
+  "B-",
+  "AB+",
+  "AB-",
+  "O+",
+  "O-",
+];
+
+export function generateInitiativeId(prefix: "MAT" | "JOB" | "BIZ" | "BLD"): string {
   const year = new Date().getFullYear();
   const rand = Math.floor(1000 + Math.random() * 9000);
   const time = Date.now().toString().slice(-4);

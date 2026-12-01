@@ -14,7 +14,7 @@ export async function PATCH(req: Request) {
 
     if (!type || !id) {
       return NextResponse.json(
-        { error: "Type (matrimonial | job | business) and ID are required" },
+        { error: "Type (matrimonial | job | business | blood) and ID are required" },
         { status: 400 }
       );
     }
@@ -37,6 +37,11 @@ export async function PATCH(req: Request) {
       });
     } else if (type === "business") {
       updatedRecord = await prisma.businessListing.update({
+        where: { id },
+        data: updateData,
+      });
+    } else if (type === "blood") {
+      updatedRecord = await prisma.bloodDonor.update({
         where: { id },
         data: updateData,
       });
@@ -79,6 +84,8 @@ export async function DELETE(req: Request) {
       await prisma.jobApplication.delete({ where: { id } });
     } else if (type === "business") {
       await prisma.businessListing.delete({ where: { id } });
+    } else if (type === "blood") {
+      await prisma.bloodDonor.delete({ where: { id } });
     } else {
       return NextResponse.json({ error: "Invalid initiative type" }, { status: 400 });
     }

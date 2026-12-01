@@ -100,7 +100,7 @@ export default function Header() {
         { label: "Matrimonial", href: "/initiatives/matrimonial" },
         { label: "Job", href: "/initiatives/job" },
         { label: "Business Exchange", href: "/initiatives/business-exchange" },
-        { label: "Blood Donation", href: "/contact" },
+        { label: "Blood Donation", href: "/initiatives/blood-donation" },
       ],
     },
     {
@@ -109,7 +109,7 @@ export default function Header() {
       href: "/membership",
       subItems: [
         { label: "Membership", href: "/membership" },
-        { label: "Business", href: "/membership" },
+        { label: "Business", href: "/initiatives/business-exchange" },
         { label: "Donation", href: "/donate" },
       ],
     },
