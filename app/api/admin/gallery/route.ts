@@ -78,6 +78,8 @@ export async function POST(request: Request) {
       revalidatePath("/gallery/videos");
       revalidatePath("/press-releases");
       revalidatePath("/news-circulars");
+      revalidatePath("/blogs");
+      revalidatePath("/downloads");
       revalidatePath("/");
     } catch (e) {
       console.warn("Revalidation notice:", e);

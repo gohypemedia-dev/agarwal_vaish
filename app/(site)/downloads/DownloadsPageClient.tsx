@@ -6,7 +6,7 @@ import { useApp } from "@/context/AppContext";
 import HeadingDivider from "@/components/HeadingDivider";
 import { Download, Eye, FileText, X, Check, ExternalLink } from "lucide-react";
 
-interface ResourceItem {
+export interface ResourceItem {
   id: string;
   titleEn: string;
   titleHi: string;
@@ -127,10 +127,15 @@ const RESOURCES: ResourceItem[] = [
   },
 ];
 
-export default function DownloadsPageClient() {
+export default function DownloadsPageClient({
+  extraResources = [],
+}: {
+  extraResources?: ResourceItem[];
+}) {
   const { lang } = useApp();
   const [activeItem, setActiveItem] = useState<ResourceItem | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const allResources = [...extraResources, ...RESOURCES];
 
   const handleDownload = async (item: ResourceItem, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -196,7 +201,7 @@ export default function DownloadsPageClient() {
         {/* 4-COLUMN RESOURCE CARDS GRID                                         */}
         {/* ==================================================================== */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 items-stretch">
-          {RESOURCES.map((item) => {
+          {allResources.map((item) => {
             const isDownloading = downloadingId === item.id;
 
             return (
@@ -215,6 +220,7 @@ export default function DownloadsPageClient() {
                         src={item.previewSrc}
                         alt={item.titleEn}
                         fill
+                        unoptimized={item.previewSrc.startsWith("http")}
                         className="object-cover opacity-20 blur-[1px] group-hover:scale-105 transition-transform duration-300"
                         sizes="(max-width: 640px) 100vw, 25vw"
                       />
@@ -231,6 +237,7 @@ export default function DownloadsPageClient() {
                         src={item.previewSrc}
                         alt={item.titleEn}
                         fill
+                        unoptimized={item.previewSrc.startsWith("http")}
                         className={`${
                           item.contain ? "object-contain" : "object-cover"
                         } group-hover:scale-105 transition-transform duration-500`}

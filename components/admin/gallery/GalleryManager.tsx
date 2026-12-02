@@ -25,12 +25,14 @@ import {
   RefreshCw,
   Newspaper,
   FileText,
+  BookOpen,
+  Download,
 } from "lucide-react";
 
 export interface AdminGalleryItem {
   id: string;
   type: "PHOTO" | "VIDEO";
-  section?: "photos" | "videos" | "press-release" | "news-circulars" | string;
+  section?: "photos" | "videos" | "press-release" | "news-circulars" | "blogs" | "downloads" | string;
   title: string;
   titleHi?: string | null;
   event?: string | null;
@@ -74,7 +76,7 @@ export default function GalleryManager({
   r2PublicUrl,
 }: GalleryManagerProps) {
   const [items, setItems] = useState<AdminGalleryItem[]>(initialItems);
-  const [activeTab, setActiveTab] = useState<"photos" | "videos" | "press-release" | "news-circulars">("photos");
+  const [activeTab, setActiveTab] = useState<"photos" | "videos" | "press-release" | "news-circulars" | "blogs" | "downloads">("photos");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<AdminGalleryItem | null>(null);
@@ -94,7 +96,7 @@ export default function GalleryManager({
   // Form State
   const [formData, setFormData] = useState({
     type: "PHOTO" as "PHOTO" | "VIDEO",
-    section: "photos" as "photos" | "videos" | "press-release" | "news-circulars",
+    section: "photos" as "photos" | "videos" | "press-release" | "news-circulars" | "blogs" | "downloads",
     title: "",
     titleHi: "",
     event: "State Convention",
@@ -120,6 +122,8 @@ export default function GalleryManager({
       videos: items.filter((i) => i.section === "videos" || (!i.section && i.type === "VIDEO")).length,
       press: items.filter((i) => i.section === "press-release" || i.event?.toLowerCase().includes("press")).length,
       news: items.filter((i) => i.section === "news-circulars" || i.event?.toLowerCase().includes("circular") || i.event?.toLowerCase().includes("news")).length,
+      blogs: items.filter((i) => i.section === "blogs").length,
+      downloads: items.filter((i) => i.section === "downloads").length,
     };
   }, [items]);
 
@@ -136,6 +140,10 @@ export default function GalleryManager({
           if (item.section !== "press-release" && !item.event?.toLowerCase().includes("press")) return false;
         } else if (activeTab === "news-circulars") {
           if (item.section !== "news-circulars" && !item.event?.toLowerCase().includes("circular") && !item.event?.toLowerCase().includes("news")) return false;
+        } else if (activeTab === "blogs") {
+          if (item.section !== "blogs") return false;
+        } else if (activeTab === "downloads") {
+          if (item.section !== "downloads") return false;
         }
 
         if (!searchQuery.trim()) return true;
@@ -167,8 +175,26 @@ export default function GalleryManager({
       section: initialSec,
       title: "",
       titleHi: "",
-      event: initialSec === "press-release" ? "Press Release" : initialSec === "news-circulars" ? "News & Circulars" : "State Convention",
-      eventHi: initialSec === "press-release" ? "प्रेस विज्ञप्ति" : initialSec === "news-circulars" ? "समाचार एवं परिपत्र" : "प्रांतीय सम्मेलन",
+      event:
+        initialSec === "press-release"
+          ? "Press Release"
+          : initialSec === "news-circulars"
+          ? "News & Circulars"
+          : initialSec === "blogs"
+          ? "Blog"
+          : initialSec === "downloads"
+          ? "Downloads"
+          : "State Convention",
+      eventHi:
+        initialSec === "press-release"
+          ? "प्रेस विज्ञप्ति"
+          : initialSec === "news-circulars"
+          ? "समाचार एवं परिपत्र"
+          : initialSec === "blogs"
+          ? "ब्लॉग एवं विचार"
+          : initialSec === "downloads"
+          ? "डाउनलोड संसाधन"
+          : "प्रांतीय सम्मेलन",
       src: "",
       thumbnail: "",
       alt: "",
@@ -588,6 +614,28 @@ export default function GalleryManager({
             <FileText className="w-3.5 h-3.5 text-emerald-600" />
             <span>News & Circulars ({counts.news})</span>
           </button>
+          <button
+            onClick={() => setActiveTab("blogs")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              activeTab === "blogs"
+                ? "bg-[#7F160C] text-white shadow-xs"
+                : "text-[#2B201A]/70 hover:text-[#7F160C]"
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#B8893E]" />
+            <span>Blogs ({counts.blogs})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab("downloads")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              activeTab === "downloads"
+                ? "bg-[#2B201A] text-white shadow-xs"
+                : "text-[#2B201A]/70 hover:text-[#2B201A]"
+            }`}
+          >
+            <Download className="w-3.5 h-3.5 text-blue-600" />
+            <span>Downloads ({counts.downloads})</span>
+          </button>
         </div>
 
         <div className="relative w-full lg:w-64">
@@ -866,42 +914,57 @@ export default function GalleryManager({
                       समाचार एवं परिपत्र
                     </span>
                   </button>
-                </div>
-              </div>
 
-              {/* Media Type Switcher: Photo or Video */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#2B201A]/70 mb-1.5">
-                  2. Select Media Type
-                </label>
-                <div className="flex p-1 bg-[#FAF6F0] rounded-xl border border-[#E7D8C8]">
                   <button
                     type="button"
                     onClick={() => {
-                      setFormData((p) => ({ ...p, type: "PHOTO" }));
+                      setFormData((p) => ({
+                        ...p,
+                        section: "blogs",
+                        type: "PHOTO",
+                        event: "Blog",
+                        eventHi: "ब्लॉग एवं विचार",
+                      }));
                     }}
-                    className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      formData.type === "PHOTO"
-                        ? "bg-white text-[#2B201A] shadow-xs"
-                        : "text-[#2B201A]/60 hover:text-[#2B201A]"
+                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
+                      formData.section === "blogs"
+                        ? "bg-[#7F160C] text-white border-[#7F160C] shadow-xs"
+                        : "bg-white text-[#2B201A] border-[#E7D8C8] hover:bg-[#FAF6F0]"
                     }`}
                   >
-                    <ImageIcon className="w-3.5 h-3.5 text-[#B8893E]" />
-                    <span>Photo</span>
+                    <div className="flex items-center gap-1.5">
+                      <BookOpen className={`w-3.5 h-3.5 ${formData.section === "blogs" ? "text-white" : "text-[#B8893E]"}`} />
+                      <span className="text-xs font-bold">Blogs</span>
+                    </div>
+                    <span className={`text-[10px] ${formData.section === "blogs" ? "text-white/80" : "text-[#2B201A]/60"}`}>
+                      ब्लॉग एवं विचार
+                    </span>
                   </button>
+
                   <button
                     type="button"
                     onClick={() => {
-                      setFormData((p) => ({ ...p, type: "VIDEO" }));
+                      setFormData((p) => ({
+                        ...p,
+                        section: "downloads",
+                        type: "PHOTO",
+                        event: "Downloads",
+                        eventHi: "डाउनलोड संसाधन",
+                      }));
                     }}
-                    className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      formData.type === "VIDEO"
-                        ? "bg-white text-[#2B201A] shadow-xs"
-                        : "text-[#2B201A]/60 hover:text-[#2B201A]"
+                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
+                      formData.section === "downloads"
+                        ? "bg-[#2B201A] text-white border-[#2B201A] shadow-xs"
+                        : "bg-white text-[#2B201A] border-[#E7D8C8] hover:bg-[#FAF6F0]"
                     }`}
                   >
-                    <Film className="w-3.5 h-3.5 text-[#7F160C]" />
-                    <span>Video</span>
+                    <div className="flex items-center gap-1.5">
+                      <Download className={`w-3.5 h-3.5 ${formData.section === "downloads" ? "text-[#E7D8C8]" : "text-blue-600"}`} />
+                      <span className="text-xs font-bold">Downloads</span>
+                    </div>
+                    <span className={`text-[10px] ${formData.section === "downloads" ? "text-white/70" : "text-[#2B201A]/60"}`}>
+                      डाउनलोड संसाधन
+                    </span>
                   </button>
                 </div>
               </div>
@@ -909,7 +972,7 @@ export default function GalleryManager({
               {/* Source Mode: Upload to R2 vs Use External Link */}
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-[#2B201A]/70 mb-1.5">
-                  3. Choose Source Option
+                  2. Choose Source Option
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
