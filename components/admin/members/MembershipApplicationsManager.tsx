@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   Search,
   CheckCircle2,
@@ -56,9 +57,14 @@ export interface MembershipRegistrationItem {
 
 interface Props {
   initialRegistrations: MembershipRegistrationItem[];
+  totalVerifiedMembersCount?: number;
 }
 
-export default function MembershipApplicationsManager({ initialRegistrations }: Props) {
+export default function MembershipApplicationsManager({
+  initialRegistrations,
+  totalVerifiedMembersCount,
+}: Props) {
+  const router = useRouter();
   const [items, setItems] = useState<MembershipRegistrationItem[]>(initialRegistrations);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -79,8 +85,9 @@ export default function MembershipApplicationsManager({ initialRegistrations }: 
     }
   }, [selectedItem]);
 
-  // Filter items
+  // Filter items (once VERIFIED, move to Members tab and hide from pending Applications list)
   const filtered = items.filter((item) => {
+    if (statusFilter === "ALL" && item.status === "VERIFIED") return false;
     if (statusFilter !== "ALL" && item.status !== statusFilter) return false;
     if (planFilter !== "ALL" && item.planId !== planFilter) return false;
     if (search.trim()) {
@@ -118,11 +125,14 @@ export default function MembershipApplicationsManager({ initialRegistrations }: 
         prev.map((it) => (it.id === id ? { ...it, status: newStatus as any, utr: utrVal ?? it.utr, notes: notesVal ?? it.notes } : it))
       );
       if (selectedItem && selectedItem.id === id) {
-        setSelectedItem((prev) => (prev ? { ...prev, status: newStatus as any, utr: utrVal ?? prev.utr, notes: notesVal ?? prev.notes } : null));
+        setSelectedItem(newStatus === "VERIFIED" ? null : (prev) => (prev ? { ...prev, status: newStatus as any, utr: utrVal ?? prev.utr, notes: notesVal ?? prev.notes } : null));
+      }
+      if (newStatus === "VERIFIED") {
+        router.refresh();
       }
       toast.success(
         newStatus === "VERIFIED"
-          ? "Membership verified and approved successfully!"
+          ? "Membership verified! Moved to Members tab."
           : `Status updated to ${newStatus}`
       );
     } catch (err: any) {
@@ -149,12 +159,16 @@ export default function MembershipApplicationsManager({ initialRegistrations }: 
   };
 
   // Stats Counters
-  const totalCount = items.length;
+  const pendingApplications = items.filter((i) => i.status !== "VERIFIED");
+  const totalCount = pendingApplications.length;
   const pendingCount = items.filter((i) => i.status === "PENDING_VERIFICATION" || i.status === "PENDING_PAYMENT").length;
-  const verifiedCount = items.filter((i) => i.status === "VERIFIED").length;
-  const patronCount = items.filter((i) => i.planId === "patron").length;
-  const coPatronCount = items.filter((i) => i.planId === "co_patron").length;
-  const activeCount = items.filter((i) => i.planId === "active").length;
+  const verifiedCount =
+    totalVerifiedMembersCount !== undefined
+      ? Math.max(totalVerifiedMembersCount, items.filter((i) => i.status === "VERIFIED").length)
+      : items.filter((i) => i.status === "VERIFIED").length;
+  const patronCount = pendingApplications.filter((i) => i.planId === "patron").length;
+  const coPatronCount = pendingApplications.filter((i) => i.planId === "co_patron").length;
+  const activeCount = pendingApplications.filter((i) => i.planId === "active").length;
 
   return (
     <div className="space-y-6">

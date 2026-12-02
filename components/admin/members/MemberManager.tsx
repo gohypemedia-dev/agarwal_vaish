@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   Users,
@@ -213,9 +213,15 @@ const TIER_CONFIG: Record<
 
 interface MemberManagerProps {
   initialMembers: AdminMemberItem[];
+  hideHeader?: boolean;
+  openAddSignal?: number;
 }
 
-export default function MemberManager({ initialMembers }: MemberManagerProps) {
+export default function MemberManager({
+  initialMembers,
+  hideHeader = false,
+  openAddSignal = 0,
+}: MemberManagerProps) {
   const router = useRouter();
   const [members, setMembers] = useState<AdminMemberItem[]>(initialMembers);
   const [searchQuery, setSearchQuery] = useState("");
@@ -307,6 +313,13 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
     resetForm();
     setIsAddModalOpen(true);
   };
+
+  useEffect(() => {
+    if (openAddSignal > 0) {
+      resetForm();
+      setIsAddModalOpen(true);
+    }
+  }, [openAddSignal]);
 
   const handleOpenEdit = (member: AdminMemberItem) => {
     setEditingMember(member);
@@ -473,29 +486,31 @@ export default function MemberManager({ initialMembers }: MemberManagerProps) {
   return (
     <div className="space-y-6">
       {/* Top Banner & Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E7D8C8] shadow-xs">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#2B201A]">
-              Member Management
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#7F160C]/10 text-[#7F160C]">
-              {members.length} Members
-            </span>
+      {!hideHeader && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E7D8C8] shadow-xs">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#2B201A]">
+                Member Management
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#7F160C]/10 text-[#7F160C]">
+                {members.length} Members
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-[#2B201A]/70 mt-1">
+              Manage trust members, remove members, and upgrade or downgrade membership plans.
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-[#2B201A]/70 mt-1">
-            Manage trust members, remove members, and upgrade or downgrade membership plans.
-          </p>
-        </div>
 
-        <button
-          onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#7F160C] hover:bg-[#D45A0E] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer w-full sm:w-auto text-center shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add New Member</span>
-        </button>
-      </div>
+          <button
+            onClick={handleOpenAdd}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#7F160C] hover:bg-[#D45A0E] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer w-full sm:w-auto text-center shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add New Member</span>
+          </button>
+        </div>
+      )}
 
       {/* Tier Summary Stat Cards */}
       <div className="grid grid-cols-3 gap-2 sm:gap-4">

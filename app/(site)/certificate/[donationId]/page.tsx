@@ -10,7 +10,7 @@ import { getAdmin } from "@/lib/server/auth";
 import { formatINR, membershipValidUntil, planForProgram, MEMBERSHIP_PLANS, type MembershipPlan } from "@/lib/donation-config";
 
 export const metadata: Metadata = {
-  title: "Certificate | Aggarwal Vaish Samaj Haryana",
+  title: "Certificate | Aggarwal Vaish Vikas Sangathan",
   robots: { index: false, follow: false },
   // The key is in the URL; don't pass it to other sites.
   referrer: "same-origin",
@@ -121,7 +121,7 @@ export default async function CertificatePage({
           <div>
             <p className="font-bold text-[#2F5A43]">Genuine certificate</p>
             <p className="text-sm text-[#2B201A]/75">
-              Issued by Aggarwal Vaish Samaj Haryana for an approved {member ? "membership" : "donation"}. The details below match the Trust&apos;s records.
+              Issued by Aggarwal Vaish Vikas Sangathan for an approved {member ? "membership" : "donation"}. The details below match the Sangathan&apos;s records.
             </p>
           </div>
         </div>
@@ -142,10 +142,10 @@ export default async function CertificatePage({
           <article className="relative overflow-hidden rounded-2xl bg-[#FFFBF3] p-1.5 shadow-sm border-[5px] border-[#B8893E]">
             <div className="rounded-xl border border-[#14532D]/70 px-5 py-8 sm:px-12 sm:py-10 text-center">
               <div className="relative mx-auto w-20 h-20 sm:w-24 sm:h-24">
-                <Image src="/images/logo.jpg" alt="Aggarwal Vaish Samaj Haryana emblem" fill sizes="96px" className="object-contain mix-blend-multiply" />
+                <Image src="/images/logo.jpg" alt="Aggarwal Vaish Vikas Sangathan emblem" fill sizes="96px" className="object-contain mix-blend-multiply" />
               </div>
-              <p className="mt-3 font-editorial text-base sm:text-xl font-bold tracking-[0.18em] text-[#14532D]">AGGARWAL VAISH SAMAJ HARYANA</p>
-              <p className="text-[10px] sm:text-xs font-semibold tracking-[0.3em] text-[#B8893E]">BHAKTI • SEVA • SANSKAR • SAMARPAN</p>
+              <p className="mt-3 font-editorial text-base sm:text-xl font-bold tracking-[0.18em] text-[#14532D]">AGGARWAL VAISH VIKAS SANGATHAN</p>
+              <p className="text-xs sm:text-sm font-bold tracking-[0.12em] text-[#7F160C] mt-1">संगठित • नेतृत्व • स्वावलंबन • विकास</p>
 
               <h1 className="mt-5 font-editorial text-3xl sm:text-5xl font-bold text-[#2B201A]">Certificate of Donation</h1>
               <div className="mx-auto mt-3 flex max-w-xs items-center gap-2" aria-hidden="true">
@@ -238,7 +238,7 @@ function MembershipCertificate({
     <article className="overflow-hidden rounded-2xl bg-[#FFFBF3] shadow-sm border border-[#E7D8C8] grid md:grid-cols-[230px_1fr]">
       <div className="text-[#FFFBF3] px-6 py-8 text-center border-b-[5px] md:border-b-0 md:border-r-[5px] border-[#B8893E]" style={{ backgroundColor: plan.color }}>
         <div className="relative mx-auto w-24 h-24 rounded-full bg-[#FFFBF3] ring-2 ring-[#B8893E] ring-offset-4" style={{ ["--tw-ring-offset-color" as string]: plan.color }}>
-          <Image src="/images/logo.jpg" alt="Aggarwal Vaish Samaj Haryana emblem" fill sizes="96px" className="object-contain p-2 mix-blend-multiply" />
+          <Image src="/images/logo.jpg" alt="Aggarwal Vaish Vikas Sangathan emblem" fill sizes="96px" className="object-contain p-2 mix-blend-multiply" />
         </div>
         <p className="mt-6 text-[10px] font-semibold tracking-[0.35em] uppercase">Membership</p>
         <p className="mt-1 font-editorial text-3xl font-bold tracking-[0.12em] uppercase">{first}</p>
@@ -254,8 +254,8 @@ function MembershipCertificate({
       </div>
 
       <div className="px-5 py-8 sm:px-10 sm:py-10 text-center">
-        <p className="font-editorial text-sm sm:text-lg font-bold tracking-[0.18em] text-[#14532D]">AGGARWAL VAISH SAMAJ HARYANA</p>
-        <p className="text-[10px] sm:text-xs font-semibold tracking-[0.3em] text-[#B8893E]">BHAKTI • SEVA • SANSKAR • SAMARPAN</p>
+        <p className="font-editorial text-sm sm:text-lg font-bold tracking-[0.18em] text-[#14532D]">AGGARWAL VAISH VIKAS SANGATHAN</p>
+        <p className="text-xs sm:text-sm font-bold tracking-[0.12em] text-[#7F160C] mt-1">संगठित • नेतृत्व • स्वावलंबन • विकास</p>
         <h1 className="mt-5 font-editorial text-3xl sm:text-5xl font-bold text-[#2B201A]">Membership Certificate</h1>
         <div className="mx-auto mt-3 flex max-w-xs items-center gap-2" aria-hidden="true">
           <span className="h-px flex-1" style={{ backgroundColor: plan.color }} />

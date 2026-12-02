@@ -59,6 +59,7 @@ const C = {
   gold: hex("#B8893E"),
   goldLight: hex("#D9BC7A"),
   green: hex("#14532D"),
+  maroon: hex("#7F160C"),
   saffron: hex("#B4531A"),
   ink: hex("#2B201A"),
   muted: hex("#6B5B4E"),
@@ -255,8 +256,8 @@ export async function generateCertificatePdf(d: Donation, verifyUrl: string) {
     centeredAt("Scan to verify", pc, 44, f.semibold, 8, C.paper);
 
     // Right side: heading and citation
-    spaced("AGGARWAL VAISH SAMAJ HARYANA", rx, H - 66, f.bold, 14, 2, C.green);
-    spaced("BHAKTI  •  SEVA  •  SANSKAR  •  SAMARPAN", rx, H - 80, f.semibold, 7.5, 1.5, C.gold);
+    spaced("AGGARWAL VAISH VIKAS SANGATHAN", rx, H - 66, f.bold, 14, 2, C.green);
+    centeredAt("संगठित  •  नेतृत्व  •  स्वावलंबन  •  विकास", rx, H - 82, f.deva, 9, C.maroon);
     centeredAt("Membership Certificate", rx, H - 132, f.bold, 40, C.ink);
     page.drawLine({ start: { x: rx - 120, y: H - 148 }, end: { x: rx - 9, y: H - 148 }, thickness: 0.8, color: tier });
     page.drawLine({ start: { x: rx + 9, y: H - 148 }, end: { x: rx + 120, y: H - 148 }, thickness: 0.8, color: tier });
@@ -339,8 +340,8 @@ export async function generateCertificatePdf(d: Donation, verifyUrl: string) {
   // ── Header ──────────────────────────────────────────────────────────
   const logoSize = 74;
   page.drawImage(logo, { x: cx - logoSize / 2, y: H - 44 - logoSize, width: logoSize, height: logoSize });
-  spaced("AGGARWAL VAISH SAMAJ HARYANA", cx, H - 140, f.bold, 17, 2.2, C.green);
-  spaced("BHAKTI  •  SEVA  •  SANSKAR  •  SAMARPAN", cx, H - 155, f.semibold, 8, 1.6, C.gold);
+  spaced("AGGARWAL VAISH VIKAS SANGATHAN", cx, H - 140, f.bold, 17, 2.2, C.green);
+  centered("संगठित  •  नेतृत्व  •  स्वावलंबन  •  विकास", H - 157, f.deva, 9.5, C.maroon);
 
   // ── Title ───────────────────────────────────────────────────────────
   centered("Certificate of Donation", H - 197, f.bold, 38, C.ink);
@@ -441,7 +442,7 @@ function drawSeal(page: PDFPage, x: number, y: number, r: number, bold: PDFFont,
   page.drawCircle({ x, y, size: r - 4, borderColor: color, borderWidth: 0.6, opacity: 0, borderOpacity: 0.9 });
   page.drawCircle({ x, y, size: r - 16, borderColor: color, borderWidth: 0.6, opacity: 0, borderOpacity: 0.9 });
   // Name across the top ~210°, place along the bottom; a diamond in each gap.
-  arcText(page, "AGGARWAL VAISH SAMAJ HARYANA", x, y, r - 10, bold, 5.6, 195, -15, color);
+  arcText(page, "AGGARWAL VAISH VIKAS SANGATHAN", x, y, r - 10, bold, 5.2, 195, -15, color);
   arcText(page, "GURUGRAM", x, y, r - 10, bold, 5.6, 240, 300, color, true);
   diamond(page, x + (r - 10) * Math.cos((-38 * Math.PI) / 180), y + (r - 10) * Math.sin((-38 * Math.PI) / 180), 1.4, color);
   diamond(page, x + (r - 10) * Math.cos((218 * Math.PI) / 180), y + (r - 10) * Math.sin((218 * Math.PI) / 180), 1.4, color);
