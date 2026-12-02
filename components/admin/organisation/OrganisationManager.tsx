@@ -72,12 +72,14 @@ export default function OrganisationManager({ initialMembers }: OrganisationMana
     );
   });
 
+  const getNextOrderForWing = (wingSlug: string) =>
+    members
+      .filter((m) => m.wing === wingSlug)
+      .reduce((max, m) => Math.max(max, m.displayOrder), 0) + 1;
+
   const openAddModal = () => {
     setEditingMember(null);
-    const nextOrder =
-      members
-        .filter((m) => m.wing === activeWing)
-        .reduce((max, m) => Math.max(max, m.displayOrder), 0) + 1;
+    const nextOrder = getNextOrderForWing(activeWing);
     setFormData({
       wing: activeWing,
       name: "",
@@ -424,7 +426,16 @@ export default function OrganisationManager({ initialMembers }: OrganisationMana
                 </label>
                 <select
                   value={formData.wing}
-                  onChange={(e) => setFormData({ ...formData, wing: e.target.value })}
+                  onChange={(e) => {
+                    const nextWing = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      wing: nextWing,
+                      displayOrder: !editingMember
+                        ? String(getNextOrderForWing(nextWing))
+                        : prev.displayOrder,
+                    }));
+                  }}
                   className="w-full p-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:border-[#7F160C] outline-none"
                 >
                   {ORGANISATION_WING_LIST.map((w) => (
