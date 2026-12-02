@@ -3,184 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Users, Shield, MapPin } from "lucide-react";
 import HeadingDivider from "@/components/HeadingDivider";
+import { prisma } from "@/lib/server/prisma";
+import { ensureOrganisationSeeded } from "@/lib/server/organisation";
+import { ORGANISATION_WINGS } from "@/lib/organisation-config";
 
-interface WingInfo {
-  title: string;
-  titleHi: string;
-  desc: string;
-  mandate: string;
-  members: {
-    name: string;
-    role: string;
-    district?: string;
-    image?: string;
-    imageClassName?: string;
-  }[];
-}
-
-const WINGS_DATA: Record<string, WingInfo> = {
-  "president-cell": {
-    title: "President Cell",
-    titleHi: "अध्यक्ष प्रकोष्ठ (President Secretariat)",
-    desc: "संस्थापक अध्यक्ष सचिवालय जो संगठन के राज्यव्यापी अभियानों, संवाद, नीति-निर्धारण और सामाजिक समन्वय का केंद्रीय नियंत्रण करता है।",
-    mandate: "समस्त सांगठनिक कार्यों, आधिकारिक विज्ञप्तियों और नीतिगत निर्णयों का संचालन।",
-    members: [
-      {
-        name: "रामप्रताप गुप्ता",
-        role: "प्रदेश अध्यक्ष",
-        image: "/images/president-cell/ram-pratap-gupta.jpeg",
-        imageClassName: "scale-[1.28] origin-[50%_12%]",
-      },
-      {
-        name: "विकास गर्ग",
-        role: "प्रदेश महासचिव",
-        image: "/images/president-cell/vikas-garg.jpeg",
-        imageClassName: "scale-[1.28] origin-[50%_8%]",
-      },
-      {
-        name: "हिमांशु गोयल",
-        role: "प्रदेश कोषाध्यक्ष",
-        image: "/images/president-cell/himanshu-goyal.jpeg",
-        imageClassName: "scale-[1.55] origin-[50%_20%]",
-      },
-      {
-        name: "बलराम गुप्ता",
-        role: "प्रदेश वरिष्ठ उपाध्यक्ष",
-        image: "/images/president-cell/balram-gupta.jpeg",
-        imageClassName: "scale-[1.05] origin-top",
-      },
-      {
-        name: "अरुण गुप्ता",
-        role: "प्रदेश उपाध्यक्ष",
-        image: "/images/president-cell/arun-gupta.jpeg",
-        imageClassName: "scale-[1.02] origin-top",
-      },
-      {
-        name: "रवि गर्ग बधवानियां",
-        role: "प्रदेश उपाध्यक्ष",
-        image: "/images/president-cell/ravi-garg-badhwaniya.jpeg",
-        imageClassName: "scale-[1.08] origin-top translate-y-1",
-      },
-      {
-        name: "राजीव गुप्ता",
-        role: "प्रदेश उपाध्यक्ष",
-        image: "/images/president-cell/rajeev-gupta.jpeg",
-        imageClassName: "scale-[1.05] origin-top",
-      },
-      {
-        name: "राजेश जैन",
-        role: "प्रदेश उपाध्यक्ष",
-        image: "/images/president-cell/rajesh-jain.jpeg",
-        imageClassName: "scale-[1.26] origin-[50%_4%]",
-      },
-      {
-        name: "वेदप्रकाश गर्ग",
-        role: "प्रदेश उपाध्यक्ष",
-        image: "/images/president-cell/vedprakash-garg.jpeg",
-        imageClassName: "scale-[1.45] origin-[50%_8%]",
-      },
-      {
-        name: "मुकेश बंसल",
-        role: "प्रदेश सचिव",
-        image: "/images/president-cell/mukesh-bansal.jpeg",
-        imageClassName: "scale-[1.18] origin-top translate-y-1",
-      },
-      {
-        name: "तरुण अग्रवाल",
-        role: "प्रदेश संगठन सचिव",
-        image: "/images/president-cell/tarun-aggarwal.jpeg",
-        imageClassName: "scale-[1.26] origin-[50%_12%]",
-      },
-      {
-        name: "निकुंज गर्ग",
-        role: "प्रदेश संगठन सचिव",
-        image: "/images/president-cell/nikunj-garg.jpeg",
-        imageClassName: "scale-[1.15] origin-[50%_10%]",
-      },
-      {
-        name: "पुनीत बंसल",
-        role: "प्रदेश संगठन सचिव",
-        image: "/images/president-cell/puneet-bansal.jpeg",
-        imageClassName: "scale-[1.12] origin-top translate-y-1",
-      },
-      {
-        name: "विकास बंसल",
-        role: "प्रदेश संगठन सचिव",
-        image: "/images/president-cell/vikas-bansal.jpeg",
-        imageClassName: "scale-[1.26] origin-[50%_12%]",
-      },
-      {
-        name: "तरसेम बंसल",
-        role: "प्रदेश संयुक्त सचिव",
-        image: "/images/president-cell/tarsem-bansal.jpeg",
-        imageClassName: "scale-[1.05] origin-top",
-      },
-      {
-        name: "मुकेश सिंगला",
-        role: "प्रदेश प्रचार सचिव",
-        image: "/images/president-cell/mukesh-singla.jpeg",
-        imageClassName: "scale-[1.18] origin-top translate-y-1.5",
-      },
-      {
-        name: "धर्मवीर अग्रवाल (केमिस्ट)",
-        role: "प्रदेश प्रवक्ता",
-        image: "/images/president-cell/dharmveer-aggarwal.jpeg",
-        imageClassName: "scale-[1.05] origin-top",
-      },
-      {
-        name: "मोहनलाल गुप्ता",
-        role: "प्रदेश कार्यालय सचिव",
-        image: "/images/president-cell/mohanlal-gupta.jpeg",
-        imageClassName: "scale-[1.28] origin-[50%_8%]",
-      },
-    ],
-  },
-  cwc: {
-    title: "Central Working Committee (CWC)",
-    titleHi: "प्रदेश कार्यकारिणी (CWC)",
-    desc: "अग्रवाल वैश्य विकास संगठन की सर्वोच्च नीति-निर्धारक संस्था जो समाजहित के निर्णयों और अभियानों को अंतिम रूप देती है।",
-    mandate: "वार्षिक कार्ययोजना, सम्मेलन, पंच संकल्प का क्रियान्वयन और जिला इकाइयों की समीक्षा।",
-    members: [],
-  },
-  patrons: {
-    title: "Patrons Board",
-    titleHi: "संरक्षक मंडल (Patrons)",
-    desc: "समाज के वरिष्ठतम प्रबुद्ध नागरिकों, उद्योगपतियों और पूर्व जनसेवकों का मार्गदर्शन मंडल जो संगठन को दिशा प्रदान करता है।",
-    mandate: "मूल्यों, सांस्कृतिक शुचिता और दीर्घकालिक सामाजिक लक्ष्यों के प्रति दिशा-निर्देशन।",
-    members: [],
-  },
-  "mahila-wing": {
-    title: "Mahila Wing",
-    titleHi: "महिला प्रकोष्ठ (Women's Wing)",
-    desc: "वैश्य समाज की मातृशक्ति को सार्वजनिक जीवन, सामाजिक नेतृत्व और उद्यमिता में सशक्त करने हेतु समर्पित प्रकोष्ठ।",
-    mandate: "महिला स्व-सहायता समूह, बेटी बचाओ-बेटी पढ़ाओ, नारी स्वावलंबन और पारिवारिक संस्कार संवर्धन।",
-    members: [],
-  },
-  "youth-wing": {
-    title: "Youth Wing",
-    titleHi: "युवा प्रकोष्ठ (Youth Wing)",
-    desc: "18 से 35 वर्ष के युवाओं को नेतृत्व, रोजगार, स्टार्टअप मार्गदर्शन और खेल-कूद में मंच प्रदान करने वाला ऊर्जावान प्रकोष्ठ।",
-    mandate: "युवा नेतृत्व सम्मेलन, करियर काउंसलिंग, रक्तदान शिविर और डिजिटल सशक्तिकरण अभियान।",
-    members: [],
-  },
-  "district-president": {
-    title: "District Presidents",
-    titleHi: "जिला अध्यक्ष परिषद (District Leadership)",
-    desc: "हरियाणा के सभी जिलों में संगठन की रीढ़ के रूप में कार्यरत जिला अध्यक्षों का समर्पित नेतृत्व समूह।",
-    mandate: "तहसील और खंड स्तर तक संगठन विस्तार, सदस्य सत्यापन और स्थानीय समस्याओं का निवारण।",
-    members: [],
-  },
-  "frontal-organization": {
-    title: "Frontal Organization",
-    titleHi: "अग्रिम संगठन एवं व्यापार प्रकोष्ठ (Frontal Cells)",
-    desc: "व्यापारियों, उद्योगपतियों, अधिवक्ताओं, चिकित्सकों और शिक्षकों के लिए विशेष प्रकोष्ठ जो नीतिगत पैरवी करते हैं।",
-    mandate: "व्यापारी सुरक्षा, जीएसटी व कर परामर्श, शिक्षा एवं चिकित्सा सहायता शिविरों का संचालन।",
-    members: [],
-  },
-};
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
-  return Object.keys(WINGS_DATA).map((slug) => ({ slug }));
+  return Object.keys(ORGANISATION_WINGS).map((slug) => ({ slug }));
 }
 
 export default async function OrganisationPage({
@@ -189,9 +19,21 @@ export default async function OrganisationPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const wing = WINGS_DATA[slug] || WINGS_DATA["president-cell"];
+  const wingMeta = ORGANISATION_WINGS[slug] || ORGANISATION_WINGS["president-cell"];
+  const activeSlug = ORGANISATION_WINGS[slug] ? slug : "president-cell";
 
-  const isPresidentCell = slug === "president-cell";
+  await ensureOrganisationSeeded();
+  const dbMembers = await prisma.organisationMember.findMany({
+    where: { wing: activeSlug, isActive: true },
+    orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
+  });
+
+  const wing = {
+    ...wingMeta,
+    members: dbMembers,
+  };
+
+  const isPresidentCell = activeSlug === "president-cell";
 
   return (
     <div
@@ -299,6 +141,7 @@ export default async function OrganisationPage({
                           src={m.image}
                           alt={m.name}
                           fill
+                          unoptimized={m.image.startsWith("http")}
                           sizes="(max-width: 640px) 128px, 160px"
                           className={`object-cover object-top ${m.imageClassName ?? ""}`}
                         />
@@ -331,6 +174,7 @@ export default async function OrganisationPage({
                             src={m.image}
                             alt={m.name}
                             fill
+                            unoptimized={m.image.startsWith("http")}
                             className="object-cover object-top"
                           />
                         </div>
@@ -373,12 +217,12 @@ export default async function OrganisationPage({
                 अन्य सांगठनिक प्रकोष्ठ देखें:
               </h4>
               <div className="flex flex-wrap gap-2.5">
-                {Object.entries(WINGS_DATA).map(([key, data]) => (
+                {Object.entries(ORGANISATION_WINGS).map(([key, data]) => (
                   <Link
                     key={key}
                     href={`/organisation/${key}`}
                     className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                      key === slug
+                      key === activeSlug
                         ? "bg-[#7F160C] text-white shadow-xs"
                         : "bg-white text-gray-800 border border-gray-200 hover:border-[#7F160C] hover:text-[#7F160C]"
                     }`}

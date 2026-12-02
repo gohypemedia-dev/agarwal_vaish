@@ -1,0 +1,208 @@
+export interface OrganisationWingMeta {
+  slug: string;
+  title: string;
+  titleHi: string;
+  desc: string;
+  mandate: string;
+}
+
+export const ORGANISATION_WINGS: Record<string, OrganisationWingMeta> = {
+  "president-cell": {
+    slug: "president-cell",
+    title: "President Cell",
+    titleHi: "अध्यक्ष प्रकोष्ठ (President Secretariat)",
+    desc: "संस्थापक अध्यक्ष सचिवालय जो संगठन के राज्यव्यापी अभियानों, संवाद, नीति-निर्धारण और सामाजिक समन्वय का केंद्रीय नियंत्रण करता है।",
+    mandate: "समस्त सांगठनिक कार्यों, आधिकारिक विज्ञप्तियों और नीतिगत निर्णयों का संचालन।",
+  },
+  cwc: {
+    slug: "cwc",
+    title: "Central Working Committee (CWC)",
+    titleHi: "प्रदेश कार्यकारिणी (CWC)",
+    desc: "अग्रवाल वैश्य विकास संगठन की सर्वोच्च नीति-निर्धारक संस्था जो समाजहित के निर्णयों और अभियानों को अंतिम रूप देती है।",
+    mandate: "वार्षिक कार्ययोजना, सम्मेलन, पंच संकल्प का क्रियान्वयन और जिला इकाइयों की समीक्षा।",
+  },
+  patrons: {
+    slug: "patrons",
+    title: "Patrons Board",
+    titleHi: "संरक्षक मंडल (Patrons)",
+    desc: "समाज के वरिष्ठतम प्रबुद्ध नागरिकों, उद्योगपतियों और पूर्व जनसेवकों का मार्गदर्शन मंडल जो संगठन को दिशा प्रदान करता है।",
+    mandate: "मूल्यों, सांस्कृतिक शुचिता और दीर्घकालिक सामाजिक लक्ष्यों के प्रति दिशा-निर्देशन।",
+  },
+  "mahila-wing": {
+    slug: "mahila-wing",
+    title: "Mahila Wing",
+    titleHi: "महिला प्रकोष्ठ (Women's Wing)",
+    desc: "वैश्य समाज की मातृशक्ति को सार्वजनिक जीवन, सामाजिक नेतृत्व और उद्यमिता में सशक्त करने हेतु समर्पित प्रकोष्ठ।",
+    mandate: "महिला स्व-सहायता समूह, बेटी बचाओ-बेटी पढ़ाओ, नारी स्वावलंबन और पारिवारिक संस्कार संवर्धन।",
+  },
+  "youth-wing": {
+    slug: "youth-wing",
+    title: "Youth Wing",
+    titleHi: "युवा प्रकोष्ठ (Youth Wing)",
+    desc: "18 से 35 वर्ष के युवाओं को नेतृत्व, रोजगार, स्टार्टअप मार्गदर्शन और खेल-कूद में मंच प्रदान करने वाला ऊर्जावान प्रकोष्ठ।",
+    mandate: "युवा नेतृत्व सम्मेलन, करियर काउंसलिंग, रक्तदान शिविर और डिजिटल सशक्तिकरण अभियान।",
+  },
+  "district-president": {
+    slug: "district-president",
+    title: "District Presidents",
+    titleHi: "जिला अध्यक्ष परिषद (District Leadership)",
+    desc: "हरियाणा के सभी जिलों में संगठन की रीढ़ के रूप में कार्यरत जिला अध्यक्षों का समर्पित नेतृत्व समूह।",
+    mandate: "तहसील और खंड स्तर तक संगठन विस्तार, सदस्य सत्यापन और स्थानीय समस्याओं का निवारण।",
+  },
+  "frontal-organization": {
+    slug: "frontal-organization",
+    title: "Frontal Organization",
+    titleHi: "अग्रिम संगठन एवं व्यापार प्रकोष्ठ (Frontal Cells)",
+    desc: "व्यापारियों, उद्योगपतियों, अधिवक्ताओं, चिकित्सकों और शिक्षकों के लिए विशेष प्रकोष्ठ जो नीतिगत पैरवी करते हैं।",
+    mandate: "व्यापारी सुरक्षा, जीएसटी व कर परामर्श, शिक्षा एवं चिकित्सा सहायता शिविरों का संचालन।",
+  },
+};
+
+export const ORGANISATION_WING_LIST = Object.values(ORGANISATION_WINGS);
+
+export const DEFAULT_PRESIDENT_CELL_MEMBERS = [
+  {
+    wing: "president-cell",
+    name: "रामप्रताप गुप्ता",
+    role: "प्रदेश अध्यक्ष",
+    image: "/images/president-cell/ram-pratap-gupta.jpeg",
+    imageClassName: "scale-[1.28] origin-[50%_12%]",
+    displayOrder: 1,
+  },
+  {
+    wing: "president-cell",
+    name: "विकास गर्ग",
+    role: "प्रदेश महासचिव",
+    image: "/images/president-cell/vikas-garg.jpeg",
+    imageClassName: "scale-[1.28] origin-[50%_8%]",
+    displayOrder: 2,
+  },
+  {
+    wing: "president-cell",
+    name: "हिमांशु गोयल",
+    role: "प्रदेश कोषाध्यक्ष",
+    image: "/images/president-cell/himanshu-goyal.jpeg",
+    imageClassName: "scale-[1.55] origin-[50%_20%]",
+    displayOrder: 3,
+  },
+  {
+    wing: "president-cell",
+    name: "बलराम गुप्ता",
+    role: "प्रदेश वरिष्ठ उपाध्यक्ष",
+    image: "/images/president-cell/balram-gupta.jpeg",
+    imageClassName: "scale-[1.05] origin-top",
+    displayOrder: 4,
+  },
+  {
+    wing: "president-cell",
+    name: "अरुण गुप्ता",
+    role: "प्रदेश उपाध्यक्ष",
+    image: "/images/president-cell/arun-gupta.jpeg",
+    imageClassName: "scale-[1.02] origin-top",
+    displayOrder: 5,
+  },
+  {
+    wing: "president-cell",
+    name: "रवि गर्ग बधवानियां",
+    role: "प्रदेश उपाध्यक्ष",
+    image: "/images/president-cell/ravi-garg-badhwaniya.jpeg",
+    imageClassName: "scale-[1.08] origin-top translate-y-1",
+    displayOrder: 6,
+  },
+  {
+    wing: "president-cell",
+    name: "राजीव गुप्ता",
+    role: "प्रदेश उपाध्यक्ष",
+    image: "/images/president-cell/rajeev-gupta.jpeg",
+    imageClassName: "scale-[1.05] origin-top",
+    displayOrder: 7,
+  },
+  {
+    wing: "president-cell",
+    name: "राजेश जैन",
+    role: "प्रदेश उपाध्यक्ष",
+    image: "/images/president-cell/rajesh-jain.jpeg",
+    imageClassName: "scale-[1.26] origin-[50%_4%]",
+    displayOrder: 8,
+  },
+  {
+    wing: "president-cell",
+    name: "वेदप्रकाश गर्ग",
+    role: "प्रदेश उपाध्यक्ष",
+    image: "/images/president-cell/vedprakash-garg.jpeg",
+    imageClassName: "scale-[1.45] origin-[50%_8%]",
+    displayOrder: 9,
+  },
+  {
+    wing: "president-cell",
+    name: "मुकेश बंसल",
+    role: "प्रदेश सचिव",
+    image: "/images/president-cell/mukesh-bansal.jpeg",
+    imageClassName: "scale-[1.18] origin-top translate-y-1",
+    displayOrder: 10,
+  },
+  {
+    wing: "president-cell",
+    name: "तरुण अग्रवाल",
+    role: "प्रदेश संगठन सचिव",
+    image: "/images/president-cell/tarun-aggarwal.jpeg",
+    imageClassName: "scale-[1.26] origin-[50%_12%]",
+    displayOrder: 11,
+  },
+  {
+    wing: "president-cell",
+    name: "निकुंज गर्ग",
+    role: "प्रदेश संगठन सचिव",
+    image: "/images/president-cell/nikunj-garg.jpeg",
+    imageClassName: "scale-[1.15] origin-[50%_10%]",
+    displayOrder: 12,
+  },
+  {
+    wing: "president-cell",
+    name: "पुनीत बंसल",
+    role: "प्रदेश संगठन सचिव",
+    image: "/images/president-cell/puneet-bansal.jpeg",
+    imageClassName: "scale-[1.12] origin-top translate-y-1",
+    displayOrder: 13,
+  },
+  {
+    wing: "president-cell",
+    name: "विकास बंसल",
+    role: "प्रदेश संगठन सचिव",
+    image: "/images/president-cell/vikas-bansal.jpeg",
+    imageClassName: "scale-[1.26] origin-[50%_12%]",
+    displayOrder: 14,
+  },
+  {
+    wing: "president-cell",
+    name: "तरसेम बंसल",
+    role: "प्रदेश संयुक्त सचिव",
+    image: "/images/president-cell/tarsem-bansal.jpeg",
+    imageClassName: "scale-[1.05] origin-top",
+    displayOrder: 15,
+  },
+  {
+    wing: "president-cell",
+    name: "मुकेश सिंगला",
+    role: "प्रदेश प्रचार सचिव",
+    image: "/images/president-cell/mukesh-singla.jpeg",
+    imageClassName: "scale-[1.18] origin-top translate-y-1.5",
+    displayOrder: 16,
+  },
+  {
+    wing: "president-cell",
+    name: "धर्मवीर अग्रवाल (केमिस्ट)",
+    role: "प्रदेश प्रवक्ता",
+    image: "/images/president-cell/dharmveer-aggarwal.jpeg",
+    imageClassName: "scale-[1.05] origin-top",
+    displayOrder: 17,
+  },
+  {
+    wing: "president-cell",
+    name: "मोहनलाल गुप्ता",
+    role: "प्रदेश कार्यालय सचिव",
+    image: "/images/president-cell/mohanlal-gupta.jpeg",
+    imageClassName: "scale-[1.28] origin-[50%_8%]",
+    displayOrder: 18,
+  },
+];

@@ -537,3 +537,20 @@ model BloodDonor {
   @@index([city])
   @@index([phone])
 }
+
+// 5. Organisation Wings & Leadership Members
+model OrganisationMember {
+  id             String   @id @default(cuid())
+  wing           String   // president-cell | cwc | patrons | mahila-wing | youth-wing | district-president | frontal-organization
+  name           String
+  role           String
+  district       String?
+  image          String?
+  imageClassName String?
+  displayOrder   Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([wing, isActive, displayOrder])
+}

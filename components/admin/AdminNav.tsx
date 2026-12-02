@@ -10,6 +10,7 @@ import {
   Users,
   Loader2,
   Briefcase,
+  Building2,
   type LucideIcon,
 } from "lucide-react";
 import { useAdminNavigation } from "./AdminNavigationContext";
@@ -28,6 +29,7 @@ export default function AdminNav() {
   const isGallery = effectivePath.startsWith("/admin/gallery");
   const isDonations = effectivePath.startsWith("/admin/donations");
   const isInitiatives = effectivePath.startsWith("/admin/initiatives");
+  const isOrganisation = effectivePath.startsWith("/admin/organisation");
 
   const links = [
     {
@@ -35,6 +37,12 @@ export default function AdminNav() {
       label: "Members",
       active: isMembers,
       icon: Users,
+    },
+    {
+      href: "/admin/organisation",
+      label: "Organisation",
+      active: isOrganisation,
+      icon: Building2,
     },
     {
       href: "/admin/initiatives",
