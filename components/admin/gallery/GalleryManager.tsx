@@ -179,22 +179,22 @@ export default function GalleryManager({
         initialSec === "press-release"
           ? "Press Release"
           : initialSec === "news-circulars"
-          ? "News & Circulars"
-          : initialSec === "blogs"
-          ? "Blog"
-          : initialSec === "downloads"
-          ? "Downloads"
-          : "State Convention",
+            ? "News & Circulars"
+            : initialSec === "blogs"
+              ? "Blog"
+              : initialSec === "downloads"
+                ? "Downloads"
+                : "State Convention",
       eventHi:
         initialSec === "press-release"
           ? "प्रेस विज्ञप्ति"
           : initialSec === "news-circulars"
-          ? "समाचार एवं परिपत्र"
-          : initialSec === "blogs"
-          ? "ब्लॉग एवं विचार"
-          : initialSec === "downloads"
-          ? "डाउनलोड संसाधन"
-          : "प्रांतीय सम्मेलन",
+            ? "समाचार एवं परिपत्र"
+            : initialSec === "blogs"
+              ? "ब्लॉग एवं विचार"
+              : initialSec === "downloads"
+                ? "डाउनलोड संसाधन"
+                : "प्रांतीय सम्मेलन",
       src: "",
       thumbnail: "",
       alt: "",
@@ -514,11 +514,10 @@ export default function GalleryManager({
       {/* TOAST MESSAGE */}
       {toast && (
         <div
-          className={`fixed top-5 right-5 z-[99999] flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold transition-all animate-in fade-in slide-in-from-top-2 ${
-            toast.type === "success"
+          className={`fixed top-5 right-5 z-[99999] flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold transition-all animate-in fade-in slide-in-from-top-2 ${toast.type === "success"
               ? "bg-[#2B201A] text-white border-[#7F160C]"
               : "bg-red-600 text-white border-red-700"
-          }`}
+            }`}
         >
           {toast.type === "success" ? (
             <Check className="w-4 h-4 text-[#7F160C]" />
@@ -572,66 +571,60 @@ export default function GalleryManager({
         <div className="flex p-1 bg-white rounded-xl border border-[#E7D8C8] overflow-x-auto max-w-full">
           <button
             onClick={() => setActiveTab("photos")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeTab === "photos"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === "photos"
                 ? "bg-[#2B201A] text-white shadow-xs"
                 : "text-[#2B201A]/70 hover:text-[#2B201A]"
-            }`}
+              }`}
           >
             <ImageIcon className="w-3.5 h-3.5 text-[#B8893E]" />
             <span>Photos ({counts.photos})</span>
           </button>
           <button
             onClick={() => setActiveTab("videos")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeTab === "videos"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === "videos"
                 ? "bg-[#2B201A] text-white shadow-xs"
                 : "text-[#2B201A]/70 hover:text-[#2B201A]"
-            }`}
+              }`}
           >
             <Film className="w-3.5 h-3.5 text-[#7F160C]" />
             <span>Videos ({counts.videos})</span>
           </button>
           <button
             onClick={() => setActiveTab("press-release")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeTab === "press-release"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === "press-release"
                 ? "bg-[#7F160C] text-white shadow-xs"
                 : "text-[#2B201A]/70 hover:text-[#7F160C]"
-            }`}
+              }`}
           >
             <Newspaper className="w-3.5 h-3.5" />
             <span>Press Releases ({counts.press})</span>
           </button>
           <button
             onClick={() => setActiveTab("news-circulars")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeTab === "news-circulars"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === "news-circulars"
                 ? "bg-[#2B201A] text-white shadow-xs"
                 : "text-[#2B201A]/70 hover:text-emerald-700"
-            }`}
+              }`}
           >
             <FileText className="w-3.5 h-3.5 text-emerald-600" />
             <span>News & Circulars ({counts.news})</span>
           </button>
           <button
             onClick={() => setActiveTab("blogs")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeTab === "blogs"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === "blogs"
                 ? "bg-[#7F160C] text-white shadow-xs"
                 : "text-[#2B201A]/70 hover:text-[#7F160C]"
-            }`}
+              }`}
           >
             <BookOpen className="w-3.5 h-3.5 text-[#B8893E]" />
             <span>Blogs ({counts.blogs})</span>
           </button>
           <button
             onClick={() => setActiveTab("downloads")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeTab === "downloads"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === "downloads"
                 ? "bg-[#2B201A] text-white shadow-xs"
                 : "text-[#2B201A]/70 hover:text-[#2B201A]"
-            }`}
+              }`}
           >
             <Download className="w-3.5 h-3.5 text-blue-600" />
             <span>Downloads ({counts.downloads})</span>
@@ -722,15 +715,14 @@ export default function GalleryManager({
                   {/* Card Content */}
                   <div className="p-4 space-y-1.5">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
-                        item.section === "press-release"
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${item.section === "press-release"
                           ? "bg-blue-50 text-blue-700 border-blue-200"
                           : item.section === "news-circulars"
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          : item.section === "videos" || isVideo
-                          ? "bg-red-50 text-[#7F160C] border-red-200"
-                          : "bg-amber-50 text-[#B8893E] border-amber-200"
-                      }`}>
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : item.section === "videos" || isVideo
+                              ? "bg-red-50 text-[#7F160C] border-red-200"
+                              : "bg-amber-50 text-[#B8893E] border-amber-200"
+                        }`}>
                         {item.section === "press-release" ? "Press Release" : item.section === "news-circulars" ? "News & Circular" : isVideo ? "Video" : "Photo"}
                       </span>
                       {item.event && (
@@ -785,7 +777,7 @@ export default function GalleryManager({
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-lg w-full border border-[#E7D8C8] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-6">
-            
+
             {/* Modal Header */}
             <div className="px-5 py-4 bg-[#FAF6F0] border-b border-[#E7D8C8] flex items-center justify-between">
               <div>
@@ -804,7 +796,7 @@ export default function GalleryManager({
 
             {/* Modal Form */}
             <form onSubmit={handleSave} className="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-              
+
               {/* 1. SECTION DESTINATION SELECTOR */}
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-[#2B201A]/70 mb-1.5">
@@ -822,11 +814,10 @@ export default function GalleryManager({
                         eventHi: p.eventHi === "प्रेस विज्ञप्ति" || p.eventHi === "समाचार एवं परिपत्र" ? "प्रांतीय सम्मेलन" : p.eventHi,
                       }));
                     }}
-                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
-                      formData.section === "photos"
+                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${formData.section === "photos"
                         ? "bg-[#2B201A] text-white border-[#2B201A] shadow-xs"
                         : "bg-white text-[#2B201A] border-[#E7D8C8] hover:bg-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-1.5">
                       <ImageIcon className={`w-3.5 h-3.5 ${formData.section === "photos" ? "text-[#E7D8C8]" : "text-[#B8893E]"}`} />
@@ -848,11 +839,10 @@ export default function GalleryManager({
                         eventHi: p.eventHi === "प्रेस विज्ञप्ति" || p.eventHi === "समाचार एवं परिपत्र" ? "प्रांतीय सम्मेलन" : p.eventHi,
                       }));
                     }}
-                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
-                      formData.section === "videos"
+                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${formData.section === "videos"
                         ? "bg-[#2B201A] text-white border-[#2B201A] shadow-xs"
                         : "bg-white text-[#2B201A] border-[#E7D8C8] hover:bg-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-1.5">
                       <Film className={`w-3.5 h-3.5 ${formData.section === "videos" ? "text-[#E7D8C8]" : "text-[#7F160C]"}`} />
@@ -874,11 +864,10 @@ export default function GalleryManager({
                         eventHi: "प्रेस विज्ञप्ति",
                       }));
                     }}
-                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
-                      formData.section === "press-release"
+                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${formData.section === "press-release"
                         ? "bg-[#7F160C] text-white border-[#7F160C] shadow-xs"
                         : "bg-white text-[#2B201A] border-[#E7D8C8] hover:bg-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-1.5">
                       <Newspaper className={`w-3.5 h-3.5 ${formData.section === "press-release" ? "text-white" : "text-[#7F160C]"}`} />
@@ -900,11 +889,10 @@ export default function GalleryManager({
                         eventHi: "समाचार एवं परिपत्र",
                       }));
                     }}
-                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
-                      formData.section === "news-circulars"
+                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${formData.section === "news-circulars"
                         ? "bg-[#2B201A] text-white border-[#2B201A] shadow-xs"
                         : "bg-white text-[#2B201A] border-[#E7D8C8] hover:bg-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-1.5">
                       <FileText className={`w-3.5 h-3.5 ${formData.section === "news-circulars" ? "text-[#E7D8C8]" : "text-emerald-700"}`} />
@@ -926,11 +914,10 @@ export default function GalleryManager({
                         eventHi: "ब्लॉग एवं विचार",
                       }));
                     }}
-                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
-                      formData.section === "blogs"
+                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${formData.section === "blogs"
                         ? "bg-[#7F160C] text-white border-[#7F160C] shadow-xs"
                         : "bg-white text-[#2B201A] border-[#E7D8C8] hover:bg-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-1.5">
                       <BookOpen className={`w-3.5 h-3.5 ${formData.section === "blogs" ? "text-white" : "text-[#B8893E]"}`} />
@@ -952,11 +939,10 @@ export default function GalleryManager({
                         eventHi: "डाउनलोड संसाधन",
                       }));
                     }}
-                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
-                      formData.section === "downloads"
+                    className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${formData.section === "downloads"
                         ? "bg-[#2B201A] text-white border-[#2B201A] shadow-xs"
                         : "bg-white text-[#2B201A] border-[#E7D8C8] hover:bg-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-1.5">
                       <Download className={`w-3.5 h-3.5 ${formData.section === "downloads" ? "text-[#E7D8C8]" : "text-blue-600"}`} />
@@ -978,11 +964,10 @@ export default function GalleryManager({
                   <button
                     type="button"
                     onClick={() => setSourceMode("upload")}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      sourceMode === "upload"
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${sourceMode === "upload"
                         ? "bg-[#2B201A] text-white border-[#2B201A] shadow-xs"
                         : "bg-white text-[#2B201A]/70 border-[#E7D8C8] hover:bg-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     <CloudUpload className="w-3.5 h-3.5 text-[#7F160C]" />
                     <span>Upload to Cloudflare R2</span>
@@ -991,11 +976,10 @@ export default function GalleryManager({
                   <button
                     type="button"
                     onClick={() => setSourceMode("link")}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      sourceMode === "link"
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${sourceMode === "link"
                         ? "bg-[#2B201A] text-white border-[#2B201A] shadow-xs"
                         : "bg-white text-[#2B201A]/70 border-[#E7D8C8] hover:bg-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     <LinkIcon className="w-3.5 h-3.5 text-[#B8893E]" />
                     <span>Use Web Link (No R2)</span>
