@@ -19,7 +19,7 @@ export const TRUST = {
   name: "Aggarwal Vaish Vikas Sangathan",
   address: "Office Address, Haryana, India",
   phone: "+91 XXXXX XXXXX",
-  email: "info@domain.com",
+  email: "aggarwalvaishvikassangathan@gmail.com",
 };
 
 // The public certificate link carries this key so certificates can't be looked up by guessing IDs.
