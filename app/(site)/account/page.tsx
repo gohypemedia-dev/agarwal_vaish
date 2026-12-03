@@ -640,7 +640,7 @@ export default function AccountPage() {
                     <div className="mt-4 pt-2 flex justify-end">
                       <div className="w-44 border-t border-[#2B201A]/70 pt-1 text-center">
                         <p className="font-editorial font-bold text-xs text-[#2B201A]">
-                          Ram Pratap Gupta
+                          Rampartap Gupta
                         </p>
                         <p className="font-editorial italic text-[10px] text-[#6B5B4E]">
                           Founder &amp; State President

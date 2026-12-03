@@ -70,7 +70,7 @@ const schema = z
       .transform((v) => v === "true"),
 
     // Donation certificate (PDF). Registration numbers are printed only when set.
-    CERT_SIGNATORY_NAME: z.string().default("Ram Pratap Gupta"),
+    CERT_SIGNATORY_NAME: z.string().default("Rampartap Gupta"),
     CERT_SIGNATORY_TITLE: z.string().default("Founder & Authorised Signatory"),
     // Same number as in the site footer (components/Footer.tsx).
     TRUST_REGISTRATION_NO: z.string().default("Trust/2019/NBVT"),
