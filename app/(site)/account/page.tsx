@@ -635,6 +635,18 @@ export default function AccountPage() {
                         <span>{isVerified ? "Verified Member" : "Verification Pending"}</span>
                       </span>
                     </div>
+
+                    {/* Founder & President Signatory */}
+                    <div className="mt-4 pt-2 flex justify-end">
+                      <div className="w-44 border-t border-[#2B201A]/70 pt-1 text-center">
+                        <p className="font-editorial font-bold text-xs text-[#2B201A]">
+                          Ram Pratap Gupta
+                        </p>
+                        <p className="font-editorial italic text-[10px] text-[#6B5B4E]">
+                          Founder &amp; State President
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
