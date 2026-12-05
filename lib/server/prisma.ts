@@ -17,7 +17,7 @@ function createClient() {
 }
 
 // Bump schema version to force re-instantiation on dev server hot-reloads
-const SCHEMA_VERSION = "2026-12-02-organisation-v1";
+const SCHEMA_VERSION = "2026-12-05-budget-v1";
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
   _schemaVersion?: string;
@@ -28,7 +28,8 @@ if (
   !globalForPrisma.prisma ||
   !("matrimonialProfile" in (globalForPrisma.prisma as any)) ||
   !("bloodDonor" in (globalForPrisma.prisma as any)) ||
-  !("organisationMember" in (globalForPrisma.prisma as any))
+  !("organisationMember" in (globalForPrisma.prisma as any)) ||
+  !("budgetExpectation" in (globalForPrisma.prisma as any))
 ) {
   globalForPrisma.prisma = undefined;
   globalForPrisma._schemaVersion = SCHEMA_VERSION;

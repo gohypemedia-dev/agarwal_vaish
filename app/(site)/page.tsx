@@ -22,6 +22,7 @@ import EventDetailsModal, { EventItem } from "@/components/EventDetailsModal";
 import GallerySection from "@/components/gallery/GallerySection";
 import CountUp from "@/components/CountUp";
 import HeadingDivider from "@/components/HeadingDivider";
+import UnionBudgetHomePopup from "@/components/budget/UnionBudgetHomePopup";
 import {
   TextReveal,
   ParagraphReveal,
@@ -673,6 +674,8 @@ export default function HomePage() {
           lang={lang}
         />
       )}
+
+      <UnionBudgetHomePopup />
 
     </div>
   );

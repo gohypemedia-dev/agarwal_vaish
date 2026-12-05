@@ -11,6 +11,7 @@ import {
   Loader2,
   Briefcase,
   Building2,
+  Landmark,
   type LucideIcon,
 } from "lucide-react";
 import { useAdminNavigation } from "./AdminNavigationContext";
@@ -30,6 +31,7 @@ export default function AdminNav() {
   const isDonations = effectivePath.startsWith("/admin/donations");
   const isInitiatives = effectivePath.startsWith("/admin/initiatives");
   const isOrganisation = effectivePath.startsWith("/admin/organisation");
+  const isBudget = effectivePath.startsWith("/admin/budget-expectations");
 
   const links = [
     {
@@ -49,6 +51,12 @@ export default function AdminNav() {
       label: "Initiatives",
       active: isInitiatives,
       icon: Briefcase,
+    },
+    {
+      href: "/admin/budget-expectations",
+      label: "Budget Survey",
+      active: isBudget,
+      icon: Landmark,
     },
     {
       href: "/admin/events",

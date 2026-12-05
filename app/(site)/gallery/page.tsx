@@ -31,15 +31,17 @@ export default async function GalleryPage() {
   let items: GalleryItem[] = [];
 
   try {
-    const rawDbItems = await prisma.galleryItem.findMany({
-      where: {
-        isActive: true,
-      },
-      orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
-    });
+    const rawDbItems = process.env.DATABASE_URL
+      ? await prisma.galleryItem.findMany({
+          where: {
+            isActive: true,
+          },
+          orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
+        })
+      : [];
 
     const dbItems = rawDbItems.filter(
-      (item: any) =>
+      (item) =>
         item.section === "photos" || (!item.section && item.type === "PHOTO")
     );
 
@@ -65,7 +67,10 @@ export default async function GalleryPage() {
       items = galleryData.filter((i) => i.type === "photo" && i.section !== "press-release");
     }
   } catch (error) {
-    console.error("Error fetching gallery items for site:", error);
+    console.warn(
+      "Gallery DB unavailable, using static fallback:",
+      error instanceof Error ? error.message : String(error)
+    );
     items = galleryData.filter((i) => i.type === "photo" && i.section !== "press-release");
   }
 

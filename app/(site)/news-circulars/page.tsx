@@ -16,15 +16,17 @@ export default async function NewsCircularsPage() {
   let items: GalleryItem[] = [];
 
   try {
-    const rawDbItems = await prisma.galleryItem.findMany({
-      where: {
-        isActive: true,
-      },
-      orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
-    });
+    const rawDbItems = process.env.DATABASE_URL
+      ? await prisma.galleryItem.findMany({
+          where: {
+            isActive: true,
+          },
+          orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
+        })
+      : [];
 
     const dbItems = rawDbItems.filter(
-      (item: any) =>
+      (item) =>
         item.section === "news-circulars" ||
         item.event?.toLowerCase().includes("circular") ||
         item.event?.toLowerCase().includes("news")
@@ -57,7 +59,10 @@ export default async function NewsCircularsPage() {
       );
     }
   } catch (error) {
-    console.error("Error fetching news circulars:", error);
+    console.warn(
+      "News circulars DB unavailable, using static fallback:",
+      error instanceof Error ? error.message : String(error)
+    );
     items = galleryData.filter(
       (i) =>
         i.section === "news-circulars" ||

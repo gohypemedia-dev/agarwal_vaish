@@ -554,3 +554,25 @@ model OrganisationMember {
 
   @@index([wing, isActive, displayOrder])
 }
+
+// 6. Union Budget Expectations Survey
+model BudgetExpectation {
+  id                   String   @id @default(cuid())
+  name                 String
+  phone                String   @unique
+  email                String?
+  state                String
+  city                 String
+  role                 String
+  prioritySector       String
+  balanceAllocations   Json     // Array of { sector: string, amount: number }
+  totalAllocatedPoints Int      @default(0)
+  rolePriority         Json     // { topics: string[], suggestion?: string }
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([role])
+  @@index([state])
+  @@index([prioritySector])
+  @@index([createdAt])
+}
