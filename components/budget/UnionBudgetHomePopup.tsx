@@ -32,7 +32,11 @@ export default function UnionBudgetHomePopup() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handlePosterCloseOrContinue = () => {
+  const handlePosterClose = () => {
+    setShowPoster(false);
+  };
+
+  const handlePosterClick = () => {
     setShowPoster(false);
 
     try {
@@ -77,7 +81,7 @@ export default function UnionBudgetHomePopup() {
             {/* Close X Button */}
             <button
               type="button"
-              onClick={handlePosterCloseOrContinue}
+              onClick={handlePosterClose}
               aria-label="Close popup"
               className="absolute right-3 top-3 z-30 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-md ring-1 ring-gray-200 transition-all hover:bg-[#7F160C] hover:text-white cursor-pointer"
             >
@@ -93,11 +97,11 @@ export default function UnionBudgetHomePopup() {
             <div
               role="button"
               tabIndex={0}
-              onClick={handlePosterCloseOrContinue}
+              onClick={handlePosterClick}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  handlePosterCloseOrContinue();
+                  handlePosterClick();
                 }
               }}
               className="relative mx-auto max-w-[540px] overflow-hidden rounded-xl border border-[#BFE2F5] bg-gradient-to-b from-[#E5F4FC] via-[#F7FCFF] to-[#E6F4FC] shadow-md cursor-pointer group select-none"
