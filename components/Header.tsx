@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Search, Globe, Menu, X, ChevronDown, ChevronRight, User, Heart } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { useSmoothScroll } from "@/components/animation/SmoothScrollProvider";
+import { isBudgetSurveyOpen } from "@/lib/budget-expectations-data";
 
 export default function Header() {
   const pathname = usePathname();
@@ -101,7 +102,9 @@ export default function Header() {
         { label: "Job", href: "/initiatives/job" },
         { label: "Business Exchange", href: "/initiatives/business-exchange" },
         { label: "Blood Donation", href: "/initiatives/blood-donation" },
-        { label: "Union Budget 2027–28", href: "/budget-expectation" },
+        ...(isBudgetSurveyOpen()
+          ? [{ label: "Union Budget 2027–28", href: "/budget-expectation" }]
+          : []),
       ],
     },
     {

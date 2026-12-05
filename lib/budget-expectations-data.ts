@@ -1,5 +1,10 @@
 export const BUDGET_YEAR_LABEL = "2027–28";
 export const BUDGET_WALLET_TOTAL = 100;
+export const BUDGET_CLOSE_MS = new Date("2026-12-26T23:59:59+05:30").getTime();
+
+export function isBudgetSurveyOpen(now: number = Date.now()): boolean {
+  return now <= BUDGET_CLOSE_MS;
+}
 
 export const BUDGET_ROLES = [
   "Business / व्यापारी",

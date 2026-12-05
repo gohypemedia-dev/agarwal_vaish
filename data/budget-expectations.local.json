@@ -1,0 +1,35 @@
+[
+  {
+    "id": "58017c59-f764-40b3-8493-261581b506fc",
+    "name": "dgsdg",
+    "phone": "5434534445",
+    "state": "Kerala",
+    "city": "Kozhikode",
+    "role": "Student / विद्यार्थी",
+    "prioritySector": "Education — शिक्षा",
+    "balanceAllocations": [
+      {
+        "sector": "Infrastructure & Connectivity — इंफ्रास्ट्रक्चर एवं कनेक्टिविटी",
+        "amount": 25
+      },
+      {
+        "sector": "Employment & Skill Development — रोजगार एवं कौशल विकास",
+        "amount": 25
+      },
+      {
+        "sector": "Defence & National Security — रक्षा एवं राष्ट्रीय सुरक्षा",
+        "amount": 20
+      }
+    ],
+    "totalAllocatedPoints": 70,
+    "rolePriority": {
+      "topics": [
+        "Skill Development — कौशल विकास",
+        "Affordable Education — सस्ती शिक्षा",
+        "Digital Education — डिजिटल शिक्षा"
+      ]
+    },
+    "createdAt": "2026-12-05T11:50:28.236Z",
+    "updatedAt": "2026-12-05T11:50:28.236Z"
+  }
+]

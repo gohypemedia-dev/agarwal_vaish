@@ -7,7 +7,10 @@ import { QRCodeSVG } from "qrcode.react";
 import { X, Phone, Mail, Globe } from "lucide-react";
 import ParticipantDetailsModal from "./ParticipantDetailsModal";
 import { LEGAL } from "@/lib/legal";
-import { type BudgetParticipantDetails } from "@/lib/budget-expectations-data";
+import {
+  isBudgetSurveyOpen,
+  type BudgetParticipantDetails,
+} from "@/lib/budget-expectations-data";
 
 const PARTICIPANT_STORAGE_KEY = "budget_expectation_participant";
 const PARTICIPANT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -16,11 +19,13 @@ export default function UnionBudgetHomePopup() {
   const router = useRouter();
   const [showPoster, setShowPoster] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
-  const [surveyUrl, setSurveyUrl] = useState("https://avvs.org/budget-expectation");
+  const [surveyUrl, setSurveyUrl] = useState("https://avvsharyana.com/budget-expectation");
 
-  // Always show popup on every homepage load / refresh
+  // Show popup on homepage load/refresh only while the survey window is open
   useEffect(() => {
+    if (!isBudgetSurveyOpen()) return;
     const timer = setTimeout(() => {
+      if (!isBudgetSurveyOpen()) return;
       setSurveyUrl(`${window.location.origin}/budget-expectation`);
       setShowPoster(true);
     }, 350);
@@ -64,7 +69,10 @@ export default function UnionBudgetHomePopup() {
   return (
     <>
       {showPoster && (
-        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 backdrop-blur-xs p-2.5 sm:p-4 overflow-y-auto">
+        <div
+          data-lenis-prevent
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 backdrop-blur-xs p-2.5 sm:p-4 overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           <div className="relative w-full max-w-[660px] rounded-[22px] border-[3px] border-[#D9822B]/60 bg-[#FFF7EE] px-3 sm:px-6 pt-4 pb-5 shadow-2xl my-auto">
             {/* Close X Button */}
             <button
@@ -229,7 +237,7 @@ export default function UnionBudgetHomePopup() {
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Globe className="w-3 h-3" />
-                    <span>avvs.org</span>
+                    <span>avvsharyana.com</span>
                   </span>
                 </div>
               </div>

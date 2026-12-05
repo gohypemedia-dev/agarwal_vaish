@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
 import {
+  ensureBudgetExpectationTable,
+  upsertBudgetExpectationLocal,
+} from "@/lib/server/budget-expectations";
+import {
   BUDGET_ROLES,
   BUDGET_WALLET_TOTAL,
+  isBudgetSurveyOpen,
   PRIORITY_SECTORS,
 } from "@/lib/budget-expectations-data";
 
@@ -52,10 +58,10 @@ function normalizePhone(raw: string): string {
 
 export async function POST(req: Request) {
   try {
-    if (!process.env.DATABASE_URL) {
+    if (!isBudgetSurveyOpen()) {
       return NextResponse.json(
-        { message: "Database is not configured in this environment." },
-        { status: 503 }
+        { message: "Budget expectation submissions closed on 26 December 2026 at 11:59 PM." },
+        { status: 403 }
       );
     }
 
@@ -94,46 +100,128 @@ export async function POST(req: Request) {
     const phone = normalizePhone(data.phone);
     const cleanEmail = data.email?.trim() || null;
     const cleanSuggestion = data.rolePriority.suggestion?.trim() || undefined;
+    const rolePriorityPayload = {
+      topics: data.rolePriority.topics,
+      ...(cleanSuggestion ? { suggestion: cleanSuggestion } : {}),
+    };
 
-    const record = await prisma.budgetExpectation.upsert({
-      where: { phone },
-      update: {
-        name: data.name,
-        email: cleanEmail,
-        state: data.state,
-        city: data.city,
-        role: data.role,
-        prioritySector: data.prioritySector,
-        balanceAllocations: data.balanceAllocations,
-        totalAllocatedPoints,
-        rolePriority: {
-          topics: data.rolePriority.topics,
-          ...(cleanSuggestion ? { suggestion: cleanSuggestion } : {}),
-        },
-      },
-      create: {
+    // Local JSON fallback when DATABASE_URL is not configured in local dev
+    if (!process.env.DATABASE_URL) {
+      const localRecord = await upsertBudgetExpectationLocal({
         name: data.name,
         phone,
-        email: cleanEmail,
+        email: cleanEmail || undefined,
         state: data.state,
         city: data.city,
         role: data.role,
         prioritySector: data.prioritySector,
         balanceAllocations: data.balanceAllocations,
         totalAllocatedPoints,
-        rolePriority: {
-          topics: data.rolePriority.topics,
-          ...(cleanSuggestion ? { suggestion: cleanSuggestion } : {}),
+        rolePriority: rolePriorityPayload,
+      });
+
+      return NextResponse.json({
+        success: true,
+        message: "Your budget expectations have been submitted successfully.",
+        item: localRecord,
+      });
+    }
+
+    await ensureBudgetExpectationTable();
+
+    const model = (prisma as unknown as { budgetExpectation?: typeof prisma.budgetExpectation })
+      .budgetExpectation;
+
+    let record: {
+      id: string;
+      name: string;
+      phone: string;
+      email: string | null;
+      state: string;
+      city: string;
+      role: string;
+      prioritySector: string;
+      balanceAllocations: unknown;
+      totalAllocatedPoints: number;
+      rolePriority: unknown;
+      createdAt: Date | string;
+    };
+
+    if (model) {
+      record = await model.upsert({
+        where: { phone },
+        update: {
+          name: data.name,
+          email: cleanEmail,
+          state: data.state,
+          city: data.city,
+          role: data.role,
+          prioritySector: data.prioritySector,
+          balanceAllocations: data.balanceAllocations,
+          totalAllocatedPoints,
+          rolePriority: rolePriorityPayload,
         },
-      },
-    });
+        create: {
+          name: data.name,
+          phone,
+          email: cleanEmail,
+          state: data.state,
+          city: data.city,
+          role: data.role,
+          prioritySector: data.prioritySector,
+          balanceAllocations: data.balanceAllocations,
+          totalAllocatedPoints,
+          rolePriority: rolePriorityPayload,
+        },
+      });
+    } else {
+      // Fallback for stale in-memory PrismaClient during next dev hot reload
+      const newId = randomUUID();
+      const rows = await prisma.$queryRawUnsafe<Array<typeof record>>(
+        `
+        INSERT INTO "BudgetExpectation" (
+          "id", "name", "phone", "email", "state", "city", "role",
+          "prioritySector", "balanceAllocations", "totalAllocatedPoints",
+          "rolePriority", "createdAt", "updatedAt"
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11::jsonb, NOW(), NOW())
+        ON CONFLICT ("phone") DO UPDATE SET
+          "name" = EXCLUDED."name",
+          "email" = EXCLUDED."email",
+          "state" = EXCLUDED."state",
+          "city" = EXCLUDED."city",
+          "role" = EXCLUDED."role",
+          "prioritySector" = EXCLUDED."prioritySector",
+          "balanceAllocations" = EXCLUDED."balanceAllocations",
+          "totalAllocatedPoints" = EXCLUDED."totalAllocatedPoints",
+          "rolePriority" = EXCLUDED."rolePriority",
+          "updatedAt" = NOW()
+        RETURNING *;
+        `,
+        newId,
+        data.name,
+        phone,
+        cleanEmail,
+        data.state,
+        data.city,
+        data.role,
+        data.prioritySector,
+        JSON.stringify(data.balanceAllocations),
+        totalAllocatedPoints,
+        JSON.stringify(rolePriorityPayload)
+      );
+      record = rows[0];
+    }
 
     return NextResponse.json({
       success: true,
       message: "Your budget expectations have been submitted successfully.",
       item: {
         ...record,
-        createdAt: record.createdAt.toISOString(),
+        createdAt:
+          record.createdAt instanceof Date
+            ? record.createdAt.toISOString()
+            : String(record.createdAt),
       },
     });
   } catch (error) {

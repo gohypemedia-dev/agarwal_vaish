@@ -10,6 +10,7 @@ import {
   User,
 } from "lucide-react";
 import { prisma } from "@/lib/server/prisma";
+import { findBudgetExpectationLocalByPhone } from "@/lib/server/budget-expectations";
 import {
   BUDGET_WALLET_TOTAL,
   BUDGET_YEAR_LABEL,
@@ -44,23 +45,27 @@ export default async function BudgetExpectationPublicPage({
     rolePriority: unknown;
   } | null = null;
 
-  if (process.env.DATABASE_URL && phone) {
-    try {
-      record = await prisma.budgetExpectation.findUnique({
-        where: { phone },
-        select: {
-          name: true,
-          role: true,
-          city: true,
-          state: true,
-          prioritySector: true,
-          balanceAllocations: true,
-          totalAllocatedPoints: true,
-          rolePriority: true,
-        },
-      });
-    } catch {
-      record = null;
+  if (phone) {
+    if (process.env.DATABASE_URL) {
+      try {
+        record = await prisma.budgetExpectation.findUnique({
+          where: { phone },
+          select: {
+            name: true,
+            role: true,
+            city: true,
+            state: true,
+            prioritySector: true,
+            balanceAllocations: true,
+            totalAllocatedPoints: true,
+            rolePriority: true,
+          },
+        });
+      } catch {
+        record = null;
+      }
+    } else {
+      record = await findBudgetExpectationLocalByPhone(phone);
     }
   }
 

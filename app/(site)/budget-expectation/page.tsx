@@ -16,8 +16,10 @@ import {
 } from "lucide-react";
 import ParticipantDetailsModal from "@/components/budget/ParticipantDetailsModal";
 import {
+  BUDGET_CLOSE_MS,
   BUDGET_WALLET_TOTAL,
   BUDGET_YEAR_LABEL,
+  isBudgetSurveyOpen,
   PRIORITY_SECTORS,
   PRIORITY_SECTOR_DESCRIPTIONS,
   ROLE_PRIORITIES,
@@ -57,11 +59,11 @@ function saveParticipantToSession(details: BudgetParticipantDetails) {
   }
 }
 
-// Budget consultation window: ends Feb 1, 2027 11:00 IST (or 30 days rolling if past)
-const TARGET_CLOSE_MS = new Date("2027-02-01T11:00:00+05:30").getTime();
+// Budget consultation window: ends 26 Dec 2026, 11:59:59 PM IST
+const TARGET_CLOSE_MS = BUDGET_CLOSE_MS;
 
 function useCountdown() {
-  const [remaining, setRemaining] = useState(0);
+  const [remaining, setRemaining] = useState(() => Math.max(0, TARGET_CLOSE_MS - Date.now()));
 
   useEffect(() => {
     const update = () => {
@@ -136,6 +138,10 @@ export default function BudgetExpectationPage() {
     const saved = readSavedParticipant();
     Promise.resolve().then(async () => {
       if (!active) return;
+      if (!isBudgetSurveyOpen()) {
+        setCheckingStatus(false);
+        return;
+      }
       if (saved) {
         setParticipant(saved);
         await checkSubmissionStatus(saved);
@@ -320,6 +326,33 @@ export default function BudgetExpectationPage() {
     );
   }
 
+  // After 26 Dec 2026 11:59 PM IST, stop showing the survey form
+  if (countdown.remaining <= 0 && !submittedItem) {
+    return (
+      <div className="min-h-[70vh] bg-[#FFF9F2] flex flex-col items-center justify-center px-4 text-center">
+        <div className="max-w-lg rounded-2xl border border-[#E8DFD3] bg-white p-8 shadow-sm space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#7F160C]/10 text-[#7F160C]">
+            <Landmark className="h-7 w-7" />
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#1F1712]">
+            Union Budget {BUDGET_YEAR_LABEL} Survey Closed
+          </h1>
+          <p className="text-sm text-gray-600 leading-relaxed">
+            The submission window for Union Budget {BUDGET_YEAR_LABEL} expectations ended on{" "}
+            <strong>26 December 2026 at 11:59 PM</strong>.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push("/")}
+            className="inline-flex items-center justify-center rounded-xl bg-[#7F160C] hover:bg-[#69120A] px-6 py-2.5 text-sm font-semibold text-white transition-colors cursor-pointer"
+          >
+            Back to Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Thank You Screen after successful submission
   if (submittedItem) {
     return (
@@ -428,11 +461,17 @@ export default function BudgetExpectationPage() {
           </div>
 
           {/* Countdown Widget */}
-          <div className="w-full max-w-[190px] shrink-0 overflow-hidden rounded-xl border border-[#7F160C]/20 bg-white shadow-sm">
+          <div className="w-full max-w-[205px] shrink-0 overflow-hidden rounded-xl border border-[#7F160C]/20 bg-white shadow-sm">
             <div className="p-2.5">
               <div className="flex items-center justify-between gap-1 mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">
-                  Accepting Responses
+                <span
+                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                    countdown.remaining > 0
+                      ? "text-green-700 bg-green-50 border-green-200"
+                      : "text-gray-600 bg-gray-100 border-gray-200"
+                  }`}
+                >
+                  {countdown.remaining > 0 ? "Accepting Responses" : "Closed"}
                 </span>
               </div>
               {countdown.remaining > 0 ? (
@@ -458,10 +497,13 @@ export default function BudgetExpectationPage() {
                       </div>
                     ))}
                   </div>
+                  <p className="mt-2 pt-1.5 border-t border-gray-100 text-[10px] font-medium text-gray-500 text-center">
+                    Closes: 26 Dec 2026, 11:59 PM
+                  </p>
                 </>
               ) : (
-                <p className="text-xs text-green-700 leading-relaxed">
-                  You can submit your expectations for Union Budget {BUDGET_YEAR_LABEL} now.
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Submission period ended on 26 Dec 2026, 11:59 PM.
                 </p>
               )}
             </div>
@@ -882,7 +924,10 @@ export default function BudgetExpectationPage() {
               </button>
             </div>
 
-            <div className="max-h-[65vh] overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
+            <div
+              data-lenis-prevent
+              className="max-h-[65vh] overflow-y-auto px-5 sm:px-7 py-5 space-y-5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
               {submitError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
                   {submitError}

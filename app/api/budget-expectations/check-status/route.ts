@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/server/prisma";
+import {
+  ensureBudgetExpectationTable,
+  findBudgetExpectationLocalByPhone,
+} from "@/lib/server/budget-expectations";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +17,6 @@ function normalizePhone(raw: string): string {
 
 export async function POST(req: Request) {
   try {
-    if (!process.env.DATABASE_URL) {
-      return NextResponse.json({ submitted: false });
-    }
-
     const body = await req.json();
     const rawPhone = typeof body?.phone === "string" ? body.phone : "";
     if (!rawPhone.trim()) {
@@ -27,9 +27,25 @@ export async function POST(req: Request) {
     }
 
     const phone = normalizePhone(rawPhone);
-    const item = await prisma.budgetExpectation.findUnique({
-      where: { phone },
-    });
+
+    if (!process.env.DATABASE_URL) {
+      const localItem = await findBudgetExpectationLocalByPhone(phone);
+      return localItem
+        ? NextResponse.json({ submitted: true, item: localItem })
+        : NextResponse.json({ submitted: false });
+    }
+
+    await ensureBudgetExpectationTable();
+    const model = (prisma as unknown as { budgetExpectation?: typeof prisma.budgetExpectation })
+      .budgetExpectation;
+    const item = model
+      ? await model.findUnique({ where: { phone } })
+      : (
+          await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
+            `SELECT * FROM "BudgetExpectation" WHERE "phone" = $1 LIMIT 1;`,
+            phone
+          )
+        )[0] || null;
 
     if (!item) {
       return NextResponse.json({ submitted: false });
@@ -39,7 +55,10 @@ export async function POST(req: Request) {
       submitted: true,
       item: {
         ...item,
-        createdAt: item.createdAt.toISOString(),
+        createdAt:
+          item.createdAt instanceof Date
+            ? item.createdAt.toISOString()
+            : String(item.createdAt),
       },
     });
   } catch (error) {
