@@ -89,7 +89,7 @@ export default function DonatePage() {
   }, [redirectCountdown, router]);
 
   const handleCopyUpi = () => {
-    navigator.clipboard.writeText("aggarwalvaishvikassangathan@idbi");
+    navigator.clipboard.writeText("rampartapgupta1966@okaxis");
     setCopiedUpi(true);
     setTimeout(() => setCopiedUpi(false), 2000);
   };
@@ -150,7 +150,7 @@ export default function DonatePage() {
     }
   };
 
-  const upiQrString = `upi://pay?pa=aggarwalvaishvikassangathan@idbi&pn=AGGARWAL%20VAISH%20VIKAS%20SANGATHAN&am=${currentAmount}&cu=INR`;
+  const upiQrString = `upi://pay?pa=rampartapgupta1966@okaxis&pn=AGGARWAL%20VAISH%20VIKAS%20SANGATHAN&am=${currentAmount}&cu=INR`;
 
   const whatsappMessage = `नमस्ते, मैंने अग्रवाल वैश्य विकास संगठन के लिए सहयोग राशि का भुगतान किया है।
 विवरण:

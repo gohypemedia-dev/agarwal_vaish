@@ -108,7 +108,7 @@ export default function MembershipPage() {
   const [copiedUpi, setCopiedUpi] = useState(false);
 
   const handleCopyUpi = () => {
-    navigator.clipboard.writeText("aggarwalvaishvikassangathan@idbi");
+    navigator.clipboard.writeText("rampartapgupta1966@okaxis");
     setCopiedUpi(true);
     setTimeout(() => setCopiedUpi(false), 2000);
   };
@@ -451,7 +451,7 @@ export default function MembershipPage() {
                     <span>अगला कदम (Next Steps for Payment):</span>
                   </p>
                   <p className="text-gray-700 leading-relaxed">
-                    1. कृपया नीचे दिए गए QR कोड या UPI ID (<code className="font-mono font-bold text-[#7F160C]">aggarwalvaishvikassangathan@idbi</code>) पर <strong>₹{submitResult.amount.toLocaleString("en-IN")}</strong> का भुगतान करें।
+                    1. कृपया नीचे दिए गए QR कोड या UPI ID (<code className="font-mono font-bold text-[#7F160C]">rampartapgupta1966@okaxis</code>) पर <strong>₹{submitResult.amount.toLocaleString("en-IN")}</strong> का भुगतान करें।
                   </p>
                   <p className="text-gray-700 leading-relaxed">
                     2. भुगतान का स्क्रीनशॉट अपने आवेदन सं. (<strong>{submitResult.registrationNo}</strong>) के साथ संगठन कार्यालय हेल्पलाइन <strong>+91 90885 00061</strong> पर WhatsApp करें।

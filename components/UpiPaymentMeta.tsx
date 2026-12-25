@@ -11,7 +11,7 @@ interface UpiPaymentMetaProps {
 }
 
 export default function UpiPaymentMeta({
-  upiId = "aggarwalvaishvikassangathan@idbi",
+  upiId = "rampartapgupta1966@okaxis",
   copied,
   onCopy,
   showHindiFooter = false,

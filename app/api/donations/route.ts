@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const config = env();
-  const upiId = config.UPI_ID || "aggarwalvaishvikassangathan@idbi";
+  const upiId = config.UPI_ID || "rampartapgupta1966@okaxis";
   const parsed = createDonationSchema(config.MIN_DONATION_AMOUNT).safeParse(body);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

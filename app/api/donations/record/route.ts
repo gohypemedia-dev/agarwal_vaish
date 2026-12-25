@@ -37,7 +37,7 @@ export async function POST(req: Request) {
 
     const amountPaise = Math.round(numAmount * 100);
     const donationId = generateDonationId();
-    const upiUri = `upi://pay?pa=aggarwalvaishvikassangathan@idbi&pn=AGGARWAL%20VAISH%20VIKAS%20SANGATHAN&am=${numAmount}&cu=INR`;
+    const upiUri = `upi://pay?pa=rampartapgupta1966@okaxis&pn=AGGARWAL%20VAISH%20VIKAS%20SANGATHAN&am=${numAmount}&cu=INR`;
     const randomSecret = crypto.randomBytes(16).toString("hex");
     const submitTokenHash = crypto.createHash("sha256").update(randomSecret).digest("hex");
 
