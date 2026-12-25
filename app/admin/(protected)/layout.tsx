@@ -38,9 +38,6 @@ export default async function ProtectedAdminLayout({
               </div>
             </div>
             <div className="flex items-center gap-2 sm:gap-3 text-sm text-[#2B201A]/70 shrink-0">
-              <span className="hidden sm:inline truncate text-xs font-semibold">
-                {admin.name}
-              </span>
               <LogoutButton />
             </div>
           </div>
