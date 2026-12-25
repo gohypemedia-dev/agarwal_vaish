@@ -92,6 +92,10 @@ export default function GalleryManager({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [bulkUploads, setBulkUploads] = useState<
+    { url: string; thumbnail: string; name: string; isVideo: boolean }[]
+  >([]);
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -239,58 +243,80 @@ export default function GalleryManager({
     setIsModalOpen(true);
   };
 
-  // Upload file (Photo or Video) directly to Cloudflare R2
+  // Upload single or multiple files (Photos / News Cuttings / Videos) directly to Cloudflare R2
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, isVideoFile = false) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    if ((isVideoFile || file.type.startsWith("video/")) && file.size > 10 * 1024 * 1024) {
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-      const errMsg = `Video size (${sizeMb}MB) exceeds the 10MB limit. Please upload a video under 10MB (वीडियो का आकार 10MB से अधिक है, कृपया 10MB से छोटा वीडियो अपलोड करें).`;
-      setUploadError(errMsg);
-      showToast(errMsg, "error");
-      if (videoFileInputRef.current) videoFileInputRef.current.value = "";
-      return;
-    }
     setUploadError(null);
-
     setIsUploading(true);
-    const body = new FormData();
-    body.append("file", file);
 
-    // Pass oldUrl to delete old upload on Cloudflare R2 when replacing
-    const oldAssetUrl = isVideoFile ? formData.src : formData.thumbnail;
-    if (oldAssetUrl && (oldAssetUrl.includes(".r2.dev/") || oldAssetUrl.includes("gallery/"))) {
-      body.append("oldUrl", oldAssetUrl);
-    }
+    const uploadedResults: { url: string; thumbnail: string; name: string; isVideo: boolean }[] = [];
 
     try {
-      const res = await fetch("/api/admin/gallery/upload", {
-        method: "POST",
-        body,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Upload failed");
+      for (let idx = 0; idx < files.length; idx++) {
+        const file = files[idx];
+        if (files.length > 1) {
+          setUploadProgress(`Uploading ${idx + 1} of ${files.length}...`);
+        }
 
-      if (isVideoFile || data.isVideo) {
-        setFormData((prev) => ({
-          ...prev,
-          type: "VIDEO",
-          src: data.url,
-          videoProvider: "mp4",
-          // Fallback thumbnail if none set yet
-          thumbnail: prev.thumbnail || `${r2PublicUrl}/gallery/initiative-health.jpg`,
-          alt: prev.alt || file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " "),
-        }));
-        showToast("Video uploaded to Cloudflare R2!");
+        const body = new FormData();
+        body.append("file", file);
+
+        if (files.length === 1) {
+          const oldAssetUrl = isVideoFile ? formData.src : formData.thumbnail;
+          if (oldAssetUrl && (oldAssetUrl.includes(".r2.dev/") || oldAssetUrl.includes("gallery/"))) {
+            body.append("oldUrl", oldAssetUrl);
+          }
+        }
+
+        const res = await fetch("/api/admin/gallery/upload", {
+          method: "POST",
+          body,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Upload failed for ${file.name}`);
+
+        const isVid = Boolean(isVideoFile || data.isVideo);
+        uploadedResults.push({
+          url: data.url,
+          thumbnail: isVid ? formData.thumbnail || `${r2PublicUrl}/gallery/initiative-health.jpg` : data.url,
+          name: file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " "),
+          isVideo: isVid,
+        });
+      }
+
+      if (uploadedResults.length === 1 && bulkUploads.length === 0) {
+        const first = uploadedResults[0];
+        if (first.isVideo) {
+          setFormData((prev) => ({
+            ...prev,
+            type: "VIDEO",
+            src: first.url,
+            videoProvider: "mp4",
+            thumbnail: prev.thumbnail || first.thumbnail,
+            alt: prev.alt || first.name,
+          }));
+          showToast("Video uploaded to Cloudflare R2!");
+        } else {
+          setFormData((prev) => ({
+            ...prev,
+            src: prev.type === "PHOTO" ? first.url : prev.src,
+            thumbnail: first.url,
+            alt: prev.alt || first.name,
+          }));
+          showToast("Photo uploaded to Cloudflare R2!");
+        }
       } else {
+        setBulkUploads((prev) => [...prev, ...uploadedResults]);
+        const first = uploadedResults[0];
         setFormData((prev) => ({
           ...prev,
-          src: prev.type === "PHOTO" ? data.url : prev.src,
-          thumbnail: data.url,
-          alt: prev.alt || file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " "),
+          src: prev.src || first.url,
+          thumbnail: prev.thumbnail || first.thumbnail,
+          alt: prev.alt || first.name,
         }));
-        showToast("Photo uploaded to Cloudflare R2!");
+        showToast(`${uploadedResults.length} files uploaded! Enter a shared title and click Save.`);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Upload error";
@@ -298,6 +324,7 @@ export default function GalleryManager({
       showToast(msg, "error");
     } finally {
       setIsUploading(false);
+      setUploadProgress(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       if (videoFileInputRef.current) videoFileInputRef.current.value = "";
     }
@@ -375,13 +402,52 @@ export default function GalleryManager({
       showToast("Please enter a title for the media.", "error");
       return;
     }
-    if (!formData.thumbnail.trim() && !formData.src.trim()) {
+    if (bulkUploads.length === 0 && !formData.thumbnail.trim() && !formData.src.trim()) {
       showToast(formData.type === "PHOTO" ? "Please upload a photo or provide a link." : "Please upload a video or provide a link.", "error");
       return;
     }
 
     setIsSubmitting(true);
     try {
+      if (!editingItem && bulkUploads.length > 0) {
+        const baseOrder = Number(formData.displayOrder) || 1;
+        const createdItems: (typeof items)[number][] = [];
+        for (let idx = 0; idx < bulkUploads.length; idx++) {
+          const b = bulkUploads[idx];
+          const payload = {
+            type: b.isVideo ? "VIDEO" : formData.type,
+            section: formData.section,
+            title: formData.title,
+            titleHi: formData.titleHi || null,
+            event: formData.event || null,
+            eventHi: formData.eventHi || null,
+            src: b.url,
+            thumbnail: b.thumbnail,
+            alt: b.name || formData.title,
+            videoProvider: b.isVideo ? "mp4" : null,
+            focalPoint: formData.focalPoint || "center",
+            aspectRatio: b.isVideo ? "16/9" : null,
+            displayOrder: baseOrder + idx,
+            date: formData.date || null,
+          };
+          const res = await fetch("/api/admin/gallery", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `Create failed (${res.status})`);
+          createdItems.push(data.item);
+        }
+        setItems((prev) =>
+          [...prev, ...createdItems].sort((a, b) => a.displayOrder - b.displayOrder)
+        );
+        setBulkUploads([]);
+        setIsModalOpen(false);
+        showToast(`${createdItems.length} items added successfully!`);
+        return;
+      }
+
       const payload = {
         type: formData.type,
         section: formData.section,
@@ -1038,6 +1104,7 @@ export default function GalleryManager({
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
+                    multiple={!editingItem}
                     onChange={(e) => handleFileUpload(e, false)}
                     className="hidden"
                     id="modal-upload-photo"
@@ -1046,13 +1113,46 @@ export default function GalleryManager({
                     ref={videoFileInputRef}
                     type="file"
                     accept="video/mp4,video/webm,video/quicktime,video/*"
+                    multiple={!editingItem}
                     onChange={(e) => handleFileUpload(e, true)}
                     className="hidden"
                     id="modal-upload-video"
                   />
 
-                  {/* If there is an existing uploaded file: show preview + "Delete old upload" + "Add new upload" */}
-                  {formData.thumbnail ? (
+                  {/* Bulk Uploads Preview Grid */}
+                  {bulkUploads.length > 0 ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#7F160C]">
+                          {bulkUploads.length} files ready to save with shared title
+                        </span>
+                        <label
+                          htmlFor={formData.type === "PHOTO" ? "modal-upload-photo" : "modal-upload-video"}
+                          className="px-3 py-1 rounded-lg bg-[#7F160C] text-white text-xs font-bold cursor-pointer"
+                        >
+                          + Add More
+                        </label>
+                      </div>
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-44 overflow-y-auto p-1">
+                        {bulkUploads.map((b, idx) => (
+                          <div key={`${b.url}-${idx}`} className="relative aspect-square rounded-lg overflow-hidden border border-[#E7D8C8] bg-white">
+                            {b.isVideo ? (
+                              <video src={b.url} className="w-full h-full object-cover" />
+                            ) : (
+                              <Image src={b.thumbnail} alt={b.name} fill unoptimized className="object-cover" />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setBulkUploads((prev) => prev.filter((_, i) => i !== idx))}
+                              className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center text-[10px] cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : formData.thumbnail ? (
                     <div className="space-y-3">
                       <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden border border-[#E7D8C8] bg-black">
                         {formData.type === "VIDEO" && formData.videoProvider === "mp4" ? (
@@ -1103,7 +1203,7 @@ export default function GalleryManager({
                         <>
                           <Loader2 className="w-7 h-7 text-[#7F160C] animate-spin" />
                           <span className="text-xs font-bold text-[#2B201A]">
-                            Uploading to Cloudflare R2...
+                            {uploadProgress || "Uploading to Cloudflare R2..."}
                           </span>
                         </>
                       ) : (
@@ -1113,12 +1213,14 @@ export default function GalleryManager({
                           </div>
                           <div className="text-center">
                             <span className="text-xs font-bold text-[#7F160C]">
-                              {formData.type === "PHOTO" ? "Click to choose Photo" : "Click to choose Video (MP4)"}
+                              {formData.type === "PHOTO"
+                                ? "Click to choose Photo(s) — Select 1 or 5–10+ at once"
+                                : "Click to choose Video(s) (MP4, WebM, MOV)"}
                             </span>
                             <p className="text-[11px] text-[#2B201A]/50 mt-0.5">
                               {formData.type === "PHOTO"
                                 ? "JPG, PNG, or WebP. Saves to Cloudflare R2."
-                                : "MP4, WebM, or MOV (Max 10MB). Saves to Cloudflare R2."}
+                                : "MP4, WebM, or MOV (No size limit). Saves to Cloudflare R2."}
                             </p>
                           </div>
                         </>

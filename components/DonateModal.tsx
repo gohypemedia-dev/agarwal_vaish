@@ -537,18 +537,14 @@ ${utr ? `- UTR / Ref No: ${utr}` : ""}
                     SCAN &amp; PAY • ₹{currentAmount.toLocaleString("en-IN")}
                   </span>
 
-                  {/* Live SVG QR Code with exact amount */}
+                  {/* Official UPI Payment QR Code */}
                   <div className="p-2 bg-white rounded-xl border border-gray-200 shadow-2xs relative">
-                    <QRCodeSVG
-                      value={serverQrData || upiQrString}
-                      size={180}
-                      level="H"
-                      imageSettings={{
-                        src: "/images/agarwal/logo.png",
-                        height: 34,
-                        width: 34,
-                        excavate: true,
-                      }}
+                    <Image
+                      src="/images/payment-upi-qr.jpeg"
+                      alt="AVVS UPI Payment QR Code"
+                      width={210}
+                      height={260}
+                      className="w-[200px] sm:w-[215px] h-auto rounded-lg object-contain"
                     />
                   </div>
 

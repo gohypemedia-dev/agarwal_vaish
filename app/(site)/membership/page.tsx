@@ -970,18 +970,14 @@ export default function MembershipPage() {
                           SCAN & PAY
                         </span>
 
-                        {/* Live SVG QR Code with Organization Logo in Center */}
-                        <div className="p-2.5 bg-white rounded-xl border border-gray-200 shadow-2xs relative">
-                          <QRCodeSVG
-                            value="upi://pay?pa=aggarwalvaishvikassangathan@idbi&pn=AGGARWAL%20VAISH%20VIKAS%20SANGATHAN&cu=INR"
-                            size={185}
-                            level="H"
-                            imageSettings={{
-                              src: "/images/agarwal/logo.png",
-                              height: 36,
-                              width: 36,
-                              excavate: true,
-                            }}
+                        {/* Official UPI Payment QR Code */}
+                        <div className="p-2 bg-white rounded-xl border border-gray-200 shadow-2xs relative">
+                          <Image
+                            src="/images/payment-upi-qr.jpeg"
+                            alt="AVVS UPI Payment QR Code"
+                            width={210}
+                            height={260}
+                            className="w-[200px] sm:w-[215px] h-auto rounded-lg object-contain"
                           />
                         </div>
 

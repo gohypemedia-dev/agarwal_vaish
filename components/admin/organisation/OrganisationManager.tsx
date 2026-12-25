@@ -18,6 +18,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
+import ImageCropModal from "./ImageCropModal";
 import { ORGANISATION_WING_LIST } from "@/lib/organisation-config";
 
 export interface OrganisationMemberItem {
@@ -47,6 +48,7 @@ export default function OrganisationManager({ initialMembers }: OrganisationMana
   const [editingMember, setEditingMember] = useState<OrganisationMemberItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [formData, setFormData] = useState({
@@ -106,14 +108,19 @@ export default function OrganisationManager({ initialMembers }: OrganisationMana
     setIsModalOpen(true);
   };
 
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setPendingCropFile(file);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
+  const uploadCroppedPhoto = async (croppedFile: File) => {
+    setPendingCropFile(null);
     try {
       setIsUploadingPhoto(true);
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", croppedFile);
       if (formData.image && formData.image.includes(".r2.dev/")) {
         body.append("oldUrl", formData.image);
       }
@@ -128,12 +135,11 @@ export default function OrganisationManager({ initialMembers }: OrganisationMana
       }
 
       setFormData((prev) => ({ ...prev, image: data.url }));
-      toast.success("Photo uploaded successfully!");
-    } catch (err: any) {
-      toast.error(err.message || "Photo upload failed");
+      toast.success("Cropped photo uploaded successfully!");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Photo upload failed");
     } finally {
       setIsUploadingPhoto(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -603,6 +609,11 @@ export default function OrganisationManager({ initialMembers }: OrganisationMana
           </div>
         </div>
       )}
+      <ImageCropModal
+        file={pendingCropFile}
+        onCancel={() => setPendingCropFile(null)}
+        onCropComplete={uploadCroppedPhoto}
+      />
     </div>
   );
 }
