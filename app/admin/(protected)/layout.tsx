@@ -33,7 +33,7 @@ export default async function ProtectedAdminLayout({
                 </span>
               </Link>
               {/* Desktop Navigation */}
-              <div className="hidden lg:flex items-center">
+              <div className="hidden lg:flex items-center min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 <AdminNav />
               </div>
             </div>
